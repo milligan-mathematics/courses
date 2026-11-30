@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test 1 Review Game - Math 303 - Milligan Mathematics</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        /* ---------- shell ---------- */
+        .prompt-box {
+            background: #f8f9fa;
+            padding: 1.5rem 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--color-primary, #F36E24);
+        }
+
+        .prompt-box h3 {
+            margin-top: 0;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.4rem;
+        }
+
+        .note {
+            color: var(--color-mountain-gray, #6E6E6E);
+            font-size: 0.92rem;
+        }
+
+        button {
+            font: inherit;
+            font-weight: 600;
+            padding: 0.55rem 1.15rem;
+            border-radius: 6px;
+            border: 1px solid var(--color-primary, #F36E24);
+            background: var(--color-primary, #F36E24);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--color-primary-dark, #CD5920);
+            border-color: var(--color-primary-dark, #CD5920);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        button.ghost {
+            background: #fff;
+            color: var(--color-primary-dark, #CD5920);
+        }
+
+        button.ghost:hover:not(:disabled) {
+            background: #fff5ef;
+            color: var(--color-primary-dark, #CD5920);
+        }
+
+        /* ---------- scoreboard ---------- */
+        .scorebar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem 2rem;
+            align-items: center;
+            padding: 0.9rem 1.25rem;
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .stat .k {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--color-mountain-gray, #6E6E6E);
+        }
+
+        .stat .v {
+            font-size: 1.35rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat .v.hot {
+            color: var(--color-primary, #F36E24);
+        }
+
+        .bar-wrap {
+            flex: 1 1 160px;
+            min-width: 140px;
+        }
+
+        .bar {
+            height: 10px;
+            border-radius: 999px;
+            background: #eceef1;
+            overflow: hidden;
+        }
+
+        .bar > span {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #F9A01B, #F36E24);
+            transition: width 0.35s ease;
+        }
+
+        /* ---------- stage map ---------- */
+        .map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .stage {
+            text-align: left;
+            padding: 1rem 1.1rem;
+            border-radius: 8px;
+            border: 1px solid #e3e6ea;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            cursor: pointer;
+            font: inherit;
+            color: inherit;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+
+        .stage:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+            border-color: var(--color-primary, #F36E24);
+            background: #fff;
+        }
+
+        .stage .badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--color-mountain-gray, #6E6E6E);
+        }
+
+        .stage .nm {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .stage .sub {
+            font-size: 0.85rem;
+            color: var(--color-mountain-gray, #6E6E6E);
+        }
+
+        .stage .res {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-top: 0.2rem;
+        }
+
+        .stage.done {
+            border-color: var(--color-accent-green, #008552);
+            background: #f4fbf7;
+        }
+
+        .stage.done .res {
+            color: var(--color-accent-green, #008552);
+        }
+
+        .stage.current {
+            border-color: var(--color-primary, #F36E24);
+            box-shadow: 0 0 0 3px rgba(243, 110, 36, 0.14);
+        }
+
+        /* ---------- question card ---------- */
+        .qhead {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .qhead .rnd {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--color-primary, #F36E24);
+        }
+
+        .qhead .cnt {
+            font-size: 0.8rem;
+            color: var(--color-mountain-gray, #6E6E6E);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .qtext {
+            font-size: 1.12rem;
+            line-height: 1.55;
+            margin: 0.35rem 0 1.1rem;
+        }
+
+        .qtext code {
+            background: #f2f4f6;
+            padding: 0.08em 0.35em;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .figbox {
+            margin: 0 0 1.2rem;
+            padding: 1rem;
+            background: #fafbfc;
+            border: 1px solid #eceef1;
+            border-radius: 8px;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .figbox svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* choices */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .choice {
+            text-align: left;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #dde1e6;
+            background: #fff;
+            cursor: pointer;
+            font: inherit;
+            color: inherit;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+            line-height: 1.5;
+            transition: border-color 0.12s ease, background 0.12s ease;
+        }
+
+        .choice:hover:not(:disabled) {
+            border-color: var(--color-primary, #F36E24);
+            background: #fffaf6;
+        }
+
+        .choice .ltr {
+            flex: 0 0 auto;
+            width: 1.6rem;
+            height: 1.6rem;
+            border-radius: 50%;
+            background: #eceef1;
+            color: #444;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: grid;
+            place-items: center;
+        }
+
+        .choice.sel {
+            border-color: var(--color-primary, #F36E24);
+            background: #fff3ea;
+        }
+
+        .choice.sel .ltr {
+            background: var(--color-primary, #F36E24);
+            color: #fff;
+        }
+
+        .choice.right {
+            border-color: var(--color-accent-green, #008552);
+            background: #f0faf5;
+        }
+
+        .choice.right .ltr {
+            background: var(--color-accent-green, #008552);
+            color: #fff;
+        }
+
+        .choice.wrong {
+            border-color: #c0392b;
+            background: #fdf3f2;
+        }
+
+        .choice.wrong .ltr {
+            background: #c0392b;
+            color: #fff;
+        }
+
+        /* numeric inputs */
+        .fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .field label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--color-mountain-gray, #6E6E6E);
+        }
+
+        .field input {
+            font: inherit;
+            font-size: 1.1rem;
+            padding: 0.5rem 0.7rem;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            width: 9rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .field input:focus {
+            outline: 2px solid rgba(243, 110, 36, 0.35);
+            border-color: var(--color-primary, #F36E24);
+        }
+
+        .field input.right {
+            border-color: var(--color-accent-green, #008552);
+            background: #f0faf5;
+        }
+
+        .field input.wrong {
+            border-color: #c0392b;
+            background: #fdf3f2;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            align-items: center;
+        }
+
+        /* feedback */
+        .fb {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 8px;
+            border-left: 4px solid #ccc;
+            background: #f8f9fa;
+            line-height: 1.6;
+        }
+
+        .fb.good {
+            border-left-color: var(--color-accent-green, #008552);
+            background: #f2faf6;
+        }
+
+        .fb.bad {
+            border-left-color: #c0392b;
+            background: #fdf4f3;
+        }
+
+        .fb.near {
+            border-left-color: var(--color-accent-sunrise, #F9A01B);
+            background: #fffaf0;
+        }
+
+        .fb .hd {
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        .fb p {
+            margin: 0.5rem 0 0;
+        }
+
+        .fb .why {
+            margin-top: 0.7rem;
+            padding-top: 0.7rem;
+            border-top: 1px dashed #d8dce1;
+            font-size: 0.95rem;
+        }
+
+        .pts {
+            font-weight: 700;
+            color: var(--color-accent-green, #008552);
+            white-space: nowrap;
+        }
+
+        /* results */
+        .resultgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.9rem;
+            margin: 1.2rem 0 1.5rem;
+        }
+
+        .rcard {
+            border: 1px solid #e3e6ea;
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            background: #fff;
+        }
+
+        .rcard .nm {
+            font-weight: 700;
+            margin-bottom: 0.15rem;
+        }
+
+        .rcard .sc {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .rcard .tip {
+            font-size: 0.85rem;
+            color: var(--color-mountain-gray, #6E6E6E);
+            margin-top: 0.3rem;
+        }
+
+        .rcard.weak {
+            border-color: var(--color-accent-sunrise, #F9A01B);
+            background: #fffaf0;
+        }
+
+        .bigscore {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--color-primary, #F36E24);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 560px) {
+            .scorebar {
+                position: static;
+                gap: 0.6rem 1.25rem;
+            }
+
+            .field input {
+                width: 7rem;
+            }
+        }
+        /* MATH 303: wide math scrolls inside its own box on phones instead of widening the page */
+        mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 2px 0; }
+        .qtext mjx-container, .choice mjx-container, .fb mjx-container { max-width: 100%; }
+        .choice > span:last-child { min-width: 0; }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+            options: { enableMenu: false },
+            startup: {
+                typeset: false,
+                ready: function () {
+                    MathJax.startup.defaultReady();
+                    MathJax.startup.promise.then(function () { if (typeof typeset === 'function') typeset(); });
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="../index.html" class="brand">
+                <span>Milligan</span> Mathematics
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="index.html">Math 303</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <div class="container">
+            <h1>Test 1 Review Game</h1>
+            <p>Seven stages, Sections 11.1&ndash;12.3 &mdash; spheres, vectors, dot and cross products, lines and planes,
+                motion, and arc length with T and N. Everything Test 1 asked about, ready for the final.
+                Every run builds new problems, so you can play it as many times as you like.</p>
+        </div>
+    </header>
+
+    <main class="container page-content">
+
+        <div class="prompt-box" id="intro">
+            <h3>How this works</h3>
+            <ul>
+                <li>Seven stages, 35 questions. Each stage drills one section of Chapter 11 or 12.</li>
+                <li>You get <strong>two tries</strong> per question &mdash; 100 points on the first, 50 on the
+                    second.</li>
+                <li>Answer three in a row and your <strong>streak bonus</strong> starts stacking.</li>
+                <li>After every question you get the reasoning, not just the answer. That is the part that shows
+                    up on the test.</li>
+            </ul>
+            <p class="note">Nothing is saved or sent anywhere &mdash; refresh and you get a brand new set of
+                problems.</p>
+        </div>
+
+        <!-- scoreboard -->
+        <div class="scorebar" id="scorebar">
+            <div class="stat">
+                <span class="k">Score</span>
+                <span class="v" id="s-score">0</span>
+            </div>
+            <div class="stat">
+                <span class="k">Streak</span>
+                <span class="v" id="s-streak">0</span>
+            </div>
+            <div class="stat">
+                <span class="k">Correct</span>
+                <span class="v" id="s-correct">0 / 0</span>
+            </div>
+            <div class="bar-wrap">
+                <span class="k" style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;
+                    text-transform:uppercase;color:#6E6E6E;">Progress</span>
+                <div class="bar"><span id="s-bar"></span></div>
+            </div>
+        </div>
+
+        <!-- stage map -->
+        <section class="panel" id="mapPanel">
+            <h2>Pick a stage</h2>
+            <p class="note">Work straight through, or jump to whatever you feel shakiest on. Typed answers can be whole numbers, decimals, fractions like 3/8, square roots like sqrt(5), or multiples of pi like 4pi or 3pi/2.</p>
+            <div class="map" id="map"></div>
+            <div class="actions">
+                <button id="btn-start">Start from the beginning</button>
+                <button class="ghost" id="btn-reset">New problem set</button>
+            </div>
+        </section>
+
+        <!-- question -->
+        <section class="panel hidden" id="qPanel">
+            <div class="qhead">
+                <span class="rnd" id="q-round"></span>
+                <span class="cnt" id="q-count"></span>
+            </div>
+            <div class="qtext" id="q-text"></div>
+            <div id="q-fig"></div>
+            <div id="q-body"></div>
+            <div class="actions">
+                <button id="btn-check">Check answer</button>
+                <button class="ghost hidden" id="btn-next">Next question</button>
+                <button class="ghost" id="btn-quit">Back to the map</button>
+            </div>
+            <div id="q-fb"></div>
+        </section>
+
+        <!-- results -->
+        <section class="panel hidden" id="rPanel">
+            <h2 id="r-title">Run complete</h2>
+            <div class="bigscore" id="r-score">0</div>
+            <p class="note" id="r-line"></p>
+            <div class="resultgrid" id="r-grid"></div>
+            <div id="r-advice"></div>
+            <div class="actions">
+                <button id="btn-again">Play again with new problems</button>
+                <button class="ghost" id="btn-map">Back to the map</button>
+            </div>
+        </section>
+
+    </main>
+
+
+    <script>
+        'use strict';
+
+        /* =======================================================
+           small helpers
+           ======================================================= */
+        function ri(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+        function nz(a, b) { var v; do { v = ri(a, b); } while (v === 0); return v; }
+        function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+        function shuffle(a) {
+            a = a.slice();
+            for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var t = a[i]; a[i] = a[j]; a[j] = t;
+            }
+            return a;
+        }
+        function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a; }
+        function fmt(x) { return String(Math.round(x * 1e6) / 1e6); }
+
+        /* math markup: M() is inline, MD() is display; tp() writes a signed sum of terms */
+        function M(t) { return '\\(' + t + '\\)'; }
+        function MD(t) { return '\\[' + t + '\\]'; }
+        function tp(terms) {
+            var s = '';
+            terms.forEach(function (tm) {
+                var c = tm[0], mono = tm[1];
+                if (c === 0) return;
+                var a = Math.abs(c);
+                var body = mono === '' ? String(a) : (a === 1 ? '' : String(a)) + mono;
+                if (s === '') s = (c < 0 ? '-' : '') + body;
+                else s += (c < 0 ? ' - ' : ' + ') + body;
+            });
+            return s || '0';
+        }
+        function fr(n, d) {
+            if (d < 0) { n = -n; d = -d; }
+            var g = gcd(n, d) || 1;
+            return { n: n / g, d: d / g, v: n / d };
+        }
+        function ftex(n, d) {
+            var f = fr(n, d);
+            if (f.d === 1) return String(f.n);
+            return (f.n < 0 ? '-' : '') + '\\frac{' + Math.abs(f.n) + '}{' + f.d + '}';
+        }
+        /* k*sqrt(m) form of sqrt(n), n a positive integer */
+        function sqrtParts(n) {
+            var k = 1, m = n;
+            for (var f = 2; f * f <= m; f++) { while (m % (f * f) === 0) { m /= f * f; k *= f; } }
+            return { k: k, m: m };
+        }
+        function sqrtTex(n) {
+            var s = sqrtParts(n);
+            if (s.m === 1) return String(s.k);
+            return (s.k === 1 ? '' : String(s.k)) + '\\sqrt{' + s.m + '}';
+        }
+        /* sqrt(n)/q, simplified */
+        function sqrtOver(n, q) {
+            var s = sqrtParts(n), g = gcd(s.k, q), k = s.k / g, d = q / g;
+            var top = s.m === 1 ? String(k) : (k === 1 ? '' : String(k)) + '\\sqrt{' + s.m + '}';
+            return d === 1 ? top : '\\frac{' + top + '}{' + d + '}';
+        }
+        function vec(a, b, c) {
+            return '\\langle ' + a + ', ' + b + (c === undefined ? '' : ', ' + c) + ' \\rangle';
+        }
+        function V(v) { return vec(v[0], v[1], v[2]); }
+        function VF(nums, den) { return vec(ftex(nums[0], den), ftex(nums[1], den), ftex(nums[2], den)); }
+        function pt(a, b, c) { return '(' + a + ', ' + b + (c === undefined ? '' : ', ' + c) + ')'; }
+        function P3(p) { return pt(p[0], p[1], p[2]); }
+        function shift(v, a) { return a === 0 ? v : v + (a > 0 ? ' - ' + a : ' + ' + (-a)); }
+        function par(a) { return a < 0 ? '(' + a + ')' : String(a); }
+        function mc(list) { return shuffle(list); }
+
+        /* 3-vectors */
+        function add(u, v) { return [u[0] + v[0], u[1] + v[1], u[2] + v[2]]; }
+        function sub(u, v) { return [u[0] - v[0], u[1] - v[1], u[2] - v[2]]; }
+        function scl(k, v) { return [k * v[0], k * v[1], k * v[2]]; }
+        function dot(u, v) { return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]; }
+        function cross(u, v) { return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; }
+        function isZero(v) { return v[0] === 0 && v[1] === 0 && v[2] === 0; }
+        function parallel(u, v) { return isZero(cross(u, v)); }
+        function same(u, v) { return u[0] === v[0] && u[1] === v[1] && u[2] === v[2]; }
+        function rv(a, b) { return [ri(a, b), ri(a, b), ri(a, b)]; }
+        function rnz(a, b) { return [nz(a, b), nz(a, b), nz(a, b)]; }
+        /* divide out the gcd and make the first nonzero entry positive */
+        function reduce(v) {
+            var g = gcd(gcd(v[0], v[1]), v[2]) || 1;
+            var w = scl(1 / g, v);
+            var f = w[0] !== 0 ? w[0] : (w[1] !== 0 ? w[1] : w[2]);
+            return f < 0 ? scl(-1, w) : w;
+        }
+        function grp(v, a) { return a === 0 ? v : '(' + shift(v, a) + ')'; }
+        function planeTex(n, d) { return tp([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']]) + ' = ' + d; }
+        /* integer vectors with integer length: (a, b, c, |v|) */
+        var QUADS = [[1, 2, 2, 3], [2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [2, 6, 9, 11], [6, 6, 7, 11]];
+        function randQuad(fams) {
+            var f = pick(fams), perm = shuffle([0, 1, 2]);
+            return { v: perm.map(function (i) { return f[i] * pick([1, -1]); }), d: f[3] };
+        }
+        /* normals that belong to Test 1 or the final (never generate a plane parallel to one of these) */
+        var HELD_NORMALS = [[6, 3, 2], [3, 4, 12], [1, 1, 2], [1, -1, 0], [1, 1, 1], [1, 0, -1],
+            [1, -1, 2], [3, -1, 1], [5, -2, -4], [4, 1, -3]];
+        function heldNormal(n) { return HELD_NORMALS.some(function (h) { return parallel(n, h); }); }
+        var AX = ['x', 'y', 'z'];
+        /* the coordinate plane where coordinate j is 0 */
+        var PLANE_OF = ['yz', 'xz', 'xy'];
+        function sq(v, c) { return '(' + shift(v, c) + ')^2'; }
+        function sphereTex(c, r2) { return sq('x', c[0]) + ' + ' + sq('y', c[1]) + ' + ' + sq('z', c[2]) + ' = ' + r2; }
+
+        /* typed answers: numbers, fractions like 3/8, sqrt(5), 2sqrt(3), pi, 4pi, 3/5 */
+        function parseNum(s) {
+            s = String(s).toLowerCase().replace(/−/g, '-').replace(/[,\s$]/g, '')
+                .replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/×/g, '*');
+            if (s === '') return NaN;
+            if (!/^[0-9+\-*/^().a-z]*$/.test(s)) return NaN;
+            var words = s.match(/[a-z]+/g) || [];
+            if (words.some(function (w) { return w !== 'sqrt' && w !== 'pi'; })) return NaN;
+            s = s.replace(/sqrt(\d+(?:\.\d+)?)/g, 'sqrt($1)');
+            s = s.replace(/(\d|\)|pi)(?=sqrt|pi|\()/g, '$1*');
+            s = s.replace(/\^/g, '**').replace(/sqrt/g, 'Math.sqrt').replace(/pi/g, 'Math.PI');
+            try {
+                var v = Function('"use strict"; return (' + s + ');')();
+                return (typeof v === 'number' && isFinite(v)) ? v : NaN;
+            } catch (e) { return NaN; }
+        }
+        /* exact match, or the exact answer rounded to two or more decimal places */
+        function matches(v, a) {
+            if (!isFinite(v)) return false;
+            return Math.abs(v - a) <= 1e-6 * Math.max(1, Math.abs(a)) || Math.abs(v - a) <= 0.005 + 1e-9;
+        }
+
+        /* ---------- small pictures (plain SVG, not to scale) ---------- */
+        function arrow(x1, y1, x2, y2, col, w, dash) {
+            var a = Math.atan2(y2 - y1, x2 - x1), L = 11, s = 0.42;
+            var p1 = [x2 - L * Math.cos(a - s), y2 - L * Math.sin(a - s)], p2 = [x2 - L * Math.cos(a + s), y2 - L * Math.sin(a + s)];
+            var ex = x2 - 8 * Math.cos(a), ey = y2 - 8 * Math.sin(a);
+            return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + col +
+                '" stroke-width="' + (w || 3) + '"' + (dash ? ' stroke-dasharray="6 5"' : '') + ' stroke-linecap="round"/>' +
+                '<polygon points="' + x2 + ',' + y2 + ' ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' ' +
+                p2[0].toFixed(1) + ',' + p2[1].toFixed(1) + '" fill="' + col + '"/>';
+        }
+        function label(x, y, txt, col, anchor) {
+            return '<text x="' + x + '" y="' + y + '" font-size="15" font-style="italic" font-family="Georgia, serif" fill="' +
+                col + '" text-anchor="' + (anchor || 'middle') + '">' + txt + '</text>';
+        }
+        function projFig() {
+            return '<div class="figbox"><svg viewBox="0 0 300 160" width="300" role="img" aria-label="u split into u1 along v and u2 perpendicular to v">' +
+                arrow(30, 125, 270, 125, '#6E6E6E', 3) +
+                arrow(30, 125, 180, 30, '#F36E24', 3.5) +
+                arrow(30, 125, 180, 125, '#1F5FA8', 5) +
+                arrow(180, 125, 180, 30, '#2E7D4F', 3.5, true) +
+                '<polyline points="168,125 168,113 180,113" fill="none" stroke="#2E7D4F" stroke-width="1.5"/>' +
+                label(92, 66, 'u', '#F36E24') + label(105, 148, 'u₁ = proj', '#1F5FA8') +
+                label(262, 148, 'v', '#6E6E6E') + label(196, 82, 'u₂', '#2E7D4F') +
+                '</svg></div>';
+        }
+        function helixTopFig() {
+            var cx = 95, cy = 82, R = 55, th = -0.35;
+            var px = cx + R * Math.cos(th), py = cy - R * Math.sin(th);
+            var tx = px - 48 * Math.sin(th), ty = py - 48 * Math.cos(th);
+            var nx = px + (cx - px) * 0.7, ny = py + (cy - py) * 0.7;
+            return '<div class="figbox"><svg viewBox="0 0 260 165" width="260" role="img" aria-label="Top view of a helix: T is tangent to the circle, N points to the z-axis">' +
+                '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#A2A2A2" stroke-width="2" stroke-dasharray="4 4"/>' +
+                '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#333"/>' +
+                label(cx - 4, cy + 22, 'z-axis', '#333') +
+                arrow(px.toFixed(1), py.toFixed(1), tx.toFixed(1), ty.toFixed(1), '#F36E24', 3.5) +
+                arrow(px.toFixed(1), py.toFixed(1), nx.toFixed(1), ny.toFixed(1), '#1F5FA8', 3.5) +
+                '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="#F36E24"/>' +
+                label((tx + 10).toFixed(1), (ty + 4).toFixed(1), 'T', '#F36E24', 'start') +
+                label(((px + nx) / 2).toFixed(1), ((py + ny) / 2 + 20).toFixed(1), 'N', '#1F5FA8') +
+                '<text x="250" y="155" font-size="12" fill="#6E6E6E" text-anchor="end">view from above</text>' +
+                '</svg></div>';
+        }
+
+        /* =======================================================
+           Stage 1, Section 11.1: spheres and three-space
+           ======================================================= */
+        function stageSpheres() {
+            var qs = [];
+
+            /* --- 1. complete the square --- */
+            (function () {
+                var c, r, G;
+                do {
+                    c = [nz(-5, 5), nz(-5, 5), nz(-5, 5)]; r = ri(2, 6);
+                    G = dot(c, c) - r * r;
+                } while (G === 0 || (same(c, [2, -3, 6]) && r === 3) || (same(c, [-1, 4, -2]) && r === 4));
+                var eq = tp([[1, 'x^2'], [1, 'y^2'], [1, 'z^2'], [-2 * c[0], 'x'], [-2 * c[1], 'y'], [-2 * c[2], 'z'], [G, '']]) + ' = 0';
+                qs.push({
+                    prompt: 'Find the center and radius of the sphere' + MD(eq),
+                    type: 'num', labels: ['center ' + M('x'), 'center ' + M('y'), 'center ' + M('z'), 'radius'],
+                    answer: [c[0], c[1], c[2], r], show: [M(c[0]), M(c[1]), M(c[2]), M(r)],
+                    meta: { kind: 'sphere-std', coef: [-2 * c[0], -2 * c[1], -2 * c[2]], G: G },
+                    explain: function () {
+                        var rhs = [c[0] * c[0], c[1] * c[1], c[2] * c[2]].join(' + ') + (G > 0 ? ' - ' + G : ' + ' + (-G));
+                        return '<p>Complete the square in each variable, adding the same numbers to the right side:</p>' +
+                            MD(sphereTex(c, r * r)) +
+                            '<p>(The right side is ' + M(rhs + ' = ' + r * r) + '.)</p>' +
+                            '<p>So the center is ' + M(P3(c)) + ' and the radius is ' + M('\\sqrt{' + r * r + '} = ' + r) + '.</p>' +
+                            '<p class="why">Each center coordinate is <em>minus half</em> the linear coefficient: ' +
+                            M(tp([[1, 'x^2'], [-2 * c[0], 'x']])) + ' comes from ' + M(sq('x', c[0])) + '. Remember to move the constant ' +
+                            M(G) + ' to the other side before you take the square root.</p>';
+                    }
+                });
+            })();
+
+            /* --- 2. tangent to which coordinate plane? --- */
+            (function () {
+                var r = ri(2, 6), j = ri(0, 2), none = Math.random() < 0.25, c = [0, 0, 0];
+                do {
+                    for (var i = 0; i < 3; i++) {
+                        if (i === j && !none) c[i] = pick([r, -r]);
+                        else { do { c[i] = nz(-7, 7); } while (Math.abs(c[i]) === r); }
+                    }
+                } while ((same(c, [2, -3, 6]) && r === 3) || (same(c, [-1, 4, -2]) && r === 4));
+                var want = none ? 'none' : PLANE_OF[j];
+                qs.push({
+                    prompt: 'Which coordinate plane is the sphere ' + M(sphereTex(c, r * r)) + ' tangent to?',
+                    type: 'choice',
+                    choices: mc([
+                        { html: 'the ' + M('xy') + '-plane', correct: want === 'xy', key: 'xy' },
+                        { html: 'the ' + M('xz') + '-plane', correct: want === 'xz', key: 'xz' },
+                        { html: 'the ' + M('yz') + '-plane', correct: want === 'yz', key: 'yz' },
+                        { html: 'none of them', correct: want === 'none', key: 'none' }
+                    ]),
+                    meta: { kind: 'tangent', c: c, r: r },
+                    explain: function () {
+                        return '<p>The center is ' + M(P3(c)) + ' and the radius is ' + M(r) + '. The distance from the center to a coordinate plane is ' +
+                            'the size of the <em>missing</em> coordinate: to the ' + M('yz') + '-plane ' + M('(x=0)') + ' it is ' + M(Math.abs(c[0])) +
+                            ', to the ' + M('xz') + '-plane ' + M('(y=0)') + ' it is ' + M(Math.abs(c[1])) + ', and to the ' + M('xy') + '-plane ' +
+                            M('(z=0)') + ' it is ' + M(Math.abs(c[2])) + '.</p>' +
+                            (none ? '<p>None of these equals the radius ' + M(r) + ', so the sphere is not tangent to any coordinate plane.</p>'
+                                : '<p>Only the ' + M(PLANE_OF[j]) + '-plane is exactly ' + M(r) + ' away, so the sphere just touches it, at one point.</p>') +
+                            '<p class="why">Distance smaller than ' + M('r') + ': the sphere cuts the plane in a circle. Equal: tangent. Bigger: they miss. ' +
+                            'The ' + M('y') + '-coordinate measures distance to the ' + M('xz') + '-plane, not the ' + M('xy') + '-plane.</p>';
+                    }
+                });
+            })();
+
+            /* --- 3. the circle where it cuts a coordinate plane --- */
+            (function () {
+                var r, j, c;
+                do {
+                    r = ri(3, 7); j = ri(0, 2); c = [nz(-6, 6), nz(-6, 6), nz(-6, 6)];
+                    c[j] = nz(1 - r, r - 1);
+                } while ((same(c, [2, -3, 6]) && r === 3) || (same(c, [-1, 4, -2]) && r === 4));
+                var R2 = r * r - c[j] * c[j];
+                var others = [0, 1, 2].filter(function (i) { return i !== j; });
+                qs.push({
+                    prompt: 'The sphere ' + M(sphereTex(c, r * r)) + ' meets the ' + M(PLANE_OF[j]) + '-plane in a circle. What is the radius of that circle?',
+                    type: 'num', labels: ['radius of the circle'], answer: [Math.sqrt(R2)], show: [M(sqrtTex(R2))],
+                    meta: { kind: 'slice', c: c, r: r, j: j },
+                    explain: function () {
+                        return '<p>The ' + M(PLANE_OF[j]) + '-plane is ' + M(AX[j] + ' = 0') + '. Substitute it:</p>' +
+                            MD(sq(AX[others[0]], c[others[0]]) + ' + ' + sq(AX[others[1]], c[others[1]]) + ' = ' + (r * r) + ' - ' + par(c[j]) + '^2 = ' + R2) +
+                            '<p>That is a circle of radius ' + M('\\sqrt{' + R2 + '}' + (sqrtTex(R2) !== '\\sqrt{' + R2 + '}' ? ' = ' + sqrtTex(R2) : '')) + '.</p>' +
+                            '<p class="why">The center is ' + M(Math.abs(c[j])) + ' away from that plane, so by Pythagoras the circle\'s radius is ' +
+                            M('\\sqrt{r^2 - ' + Math.abs(c[j]) + '^2}') + ', smaller than the sphere\'s radius.</p>';
+                    }
+                });
+            })();
+
+            /* --- 4. distance to a coordinate plane and to an axis --- */
+            (function () {
+                var p = [nz(-6, 6), nz(-6, 6), nz(-6, 6)], j = ri(0, 2), k = ri(0, 2);
+                var rest = [0, 1, 2].filter(function (i) { return i !== k; });
+                var s2 = p[rest[0]] * p[rest[0]] + p[rest[1]] * p[rest[1]];
+                qs.push({
+                    prompt: 'How far is the point ' + M(P3(p)) + ' from the ' + M(PLANE_OF[j]) + '-plane, and how far is it from the ' + M(AX[k]) + '-axis?',
+                    type: 'num', labels: ['to the ' + M(PLANE_OF[j]) + '-plane', 'to the ' + M(AX[k]) + '-axis'],
+                    answer: [Math.abs(p[j]), Math.sqrt(s2)], show: [M(Math.abs(p[j])), M(sqrtTex(s2))],
+                    meta: { kind: 'pdist', p: p, j: j, k: k },
+                    explain: function () {
+                        var foot = p.slice(); foot[rest[0]] = 0; foot[rest[1]] = 0;
+                        return '<p>The ' + M(PLANE_OF[j]) + '-plane is ' + M(AX[j] + ' = 0') + ', so the distance is ' + M('|' + AX[j] + '| = ' + Math.abs(p[j])) + '.</p>' +
+                            '<p>The closest point on the ' + M(AX[k]) + '-axis is ' + M(P3(foot)) + ', so the distance is ' +
+                            M('\\sqrt{' + par(p[rest[0]]) + '^2 + ' + par(p[rest[1]]) + '^2} = ' + sqrtTex(s2)) + '.</p>' +
+                            '<p class="why">The distance to the ' + M(AX[k]) + '-axis is <em>not</em> ' + M('|' + AX[k] + '|') +
+                            '. It uses the two coordinates the axis ignores.</p>';
+                    }
+                });
+            })();
+
+            /* --- 5. what does this set describe? --- */
+            (function () {
+                var w = ri(0, 2), uv = [0, 1, 2].filter(function (i) { return i !== w; });
+                var u = AX[uv[0]], v = AX[uv[1]], W = AX[w];
+                var k = ri(2, 5), c = nz(-4, 4), kind = pick(['circle', 'disk', 'cyl']);
+                var setTex = kind === 'cyl' ? u + '^2 + ' + v + '^2 = ' + k * k
+                    : u + '^2 + ' + v + '^2 ' + (kind === 'disk' ? '\\le ' : '= ') + k * k + ',\\ ' + W + ' = ' + c;
+                var where = kind === 'cyl' ? 'in the ' + M(u + v) + '-plane' : 'in the plane ' + M(W + ' = ' + c);
+                qs.push({
+                    prompt: 'In three-space, what does ' + M('\\{(x, y, z) \\mid ' + setTex + '\\}') + ' describe?',
+                    type: 'choice',
+                    choices: mc([
+                        { html: 'a circle of radius ' + M(k) + ' ' + where, correct: kind === 'circle', key: 'circle' },
+                        { html: 'a disk (filled-in circle) of radius ' + M(k) + ' ' + where, correct: kind === 'disk', key: 'disk' },
+                        { html: 'a cylinder of radius ' + M(k) + ' around the ' + M(W) + '-axis', correct: kind === 'cyl', key: 'cyl' },
+                        { html: 'a sphere of radius ' + M(k), correct: false, key: 'sphere' }
+                    ]),
+                    meta: { kind: 'concept', want: kind },
+                    explain: function () {
+                        var base = kind === 'cyl'
+                            ? '<p>The variable ' + M(W) + ' is missing, so it can be anything. The circle ' + M(u + '^2 + ' + v + '^2 = ' + k * k) +
+                              ' is copied at every height along the ' + M(W) + '-axis: a cylinder.</p>'
+                            : '<p>' + M(W + ' = ' + c) + ' pins the points to one plane, and ' + M(u + '^2 + ' + v + '^2 ' + (kind === 'disk' ? '\\le' : '=') + ' ' + k * k) +
+                              (kind === 'disk' ? ' keeps everything on <em>or inside</em> the circle of radius ' : ' keeps only the points <em>on</em> the circle of radius ') +
+                              M(k) + ', centered on the ' + M(W) + '-axis.</p>';
+                        return base + '<p class="why">In three-space, an equation in two variables is a surface (the missing variable is free). ' +
+                            'Adding a second equation cuts it down to a curve. A sphere needs all three squares.</p>';
+                    }
+                });
+            })();
+
+            return qs;
+        }
+
+        /* =======================================================
+           Stage 2, Section 11.2: vectors
+           ======================================================= */
+        function stageVectors() {
+            var qs = [];
+            var FAMS = QUADS.slice(1);   /* no <1,2,2> family: that was Test 1's unit vector */
+
+            /* --- 1. magnitude and unit vector --- */
+            (function () {
+                var q = randQuad(FAMS), v = q.v, d = q.d;
+                qs.push({
+                    prompt: 'Let ' + M('\\mathbf v = ' + V(v)) + '. Find ' + M('\\|\\mathbf v\\|') + ' and the unit vector ' +
+                        M('\\mathbf u = \\langle u_1, u_2, u_3\\rangle') + ' in the direction of ' + M('\\mathbf v') + '.',
+                    type: 'num', labels: [M('\\|\\mathbf v\\|'), M('u_1'), M('u_2'), M('u_3')],
+                    answer: [d, v[0] / d, v[1] / d, v[2] / d],
+                    show: [M(d), M(ftex(v[0], d)), M(ftex(v[1], d)), M(ftex(v[2], d))],
+                    meta: { kind: 'unit', v: v },
+                    explain: function () {
+                        return '<p>' + M('\\|\\mathbf v\\| = \\sqrt{' + v.map(function (a) { return par(a) + '^2'; }).join(' + ') + '} = \\sqrt{' + d * d + '} = ' + d) + '.</p>' +
+                            '<p>Divide every component by it: ' + M('\\mathbf u = \\frac{1}{' + d + '}\\mathbf v = ' + VF(v, d)) + '.</p>' +
+                            '<p class="why">Quick check: the squares of the components of a unit vector add to ' + M(1) + '. Keep the signs; ' +
+                            'dividing by a positive length never changes direction.</p>';
+                    }
+                });
+            })();
+
+            /* --- 2. a given length, opposite direction --- */
+            (function () {
+                var q = randQuad(FAMS), v = q.v, d = q.d, L = pick([2, 3, 4, 5, 6, 10]);
+                var ans = scl(-L, v);
+                qs.push({
+                    prompt: 'Find the vector ' + M('\\mathbf w = \\langle w_1, w_2, w_3\\rangle') + ' of length ' + M(L) +
+                        ' that points in the direction <strong>opposite</strong> to ' + M('\\mathbf v = ' + V(v)) + '.',
+                    type: 'num', labels: [M('w_1'), M('w_2'), M('w_3')],
+                    answer: ans.map(function (a) { return a / d; }), show: ans.map(function (a) { return M(ftex(a, d)); }),
+                    meta: { kind: 'len-opp', v: v, L: L },
+                    explain: function () {
+                        return '<p>Make a unit vector, flip it, then stretch it to length ' + M(L) + ':</p>' +
+                            MD('\\mathbf w = -' + L + '\\,\\frac{\\mathbf v}{\\|\\mathbf v\\|} = -\\frac{' + L + '}{' + d + '}' + V(v) + ' = ' + VF(ans, d)) +
+                            '<p class="why">The minus sign does the "opposite." Forgetting to divide by ' + M('\\|\\mathbf v\\| = ' + d) +
+                            ' gives a vector ' + M(d) + ' times too long.</p>';
+                    }
+                });
+            })();
+
+            /* --- 3. a fraction of the way from P to Q --- */
+            (function () {
+                var n = pick([3, 4]), m = pick(n === 3 ? [1, 2] : [1, 3]);
+                var P = rv(-5, 5), w;
+                do { w = rv(-3, 3); } while (w.filter(function (a) { return a !== 0; }).length < 2);
+                var Q = add(P, scl(n, w)), X = add(P, scl(m, w));
+                qs.push({
+                    prompt: 'Find the point that is ' + M(ftex(m, n)) + ' of the way from ' + M('P' + P3(P)) + ' to ' + M('Q' + P3(Q)) + '.',
+                    type: 'num', labels: [M('x'), M('y'), M('z')], answer: X, show: X.map(function (a) { return M(a); }),
+                    meta: { kind: 'frac', P: P, Q: Q, m: m, n: n },
+                    explain: function () {
+                        return '<p>Start at ' + M('P') + ' and walk ' + M(ftex(m, n)) + ' of the vector ' + M('\\overrightarrow{PQ} = ' + V(sub(Q, P))) + ':</p>' +
+                            MD(P3(P) + ' + \\tfrac{' + m + '}{' + n + '}' + V(sub(Q, P)) + ' = ' + P3(P) + ' + ' + V(scl(m, w)) + ' = ' + P3(X)) +
+                            '<p class="why">Start from ' + M('P') + ', not the origin, and measure the fraction along ' + M('Q - P') + ', not along ' + M('Q') + '.</p>';
+                    }
+                });
+            })();
+
+            /* --- 4. the fourth corner of a parallelogram --- */
+            (function () {
+                var A, B, C;
+                do { A = rv(-5, 5); B = rv(-5, 5); C = rv(-5, 5); } while (parallel(sub(B, A), sub(C, A)));
+                var D = sub(add(A, C), B);
+                qs.push({
+                    prompt: M('ABCD') + ' is a parallelogram with its vertices in that order, so its sides are ' + M('AB, BC, CD, DA') + '. If ' +
+                        M('A' + P3(A)) + ', ' + M('B' + P3(B)) + ' and ' + M('C' + P3(C)) + ', find ' + M('D') + '.',
+                    type: 'num', labels: [M('x'), M('y'), M('z')], answer: D, show: D.map(function (a) { return M(a); }),
+                    meta: { kind: 'para', A: A, B: B, C: C },
+                    explain: function () {
+                        return '<p>Opposite sides are equal vectors, so ' + M('\\overrightarrow{AD} = \\overrightarrow{BC} = ' + V(sub(C, B))) + '. Then</p>' +
+                            MD('D = A + \\overrightarrow{BC} = ' + P3(A) + ' + ' + V(sub(C, B)) + ' = ' + P3(D)) +
+                            '<p class="why">The tempting ' + M('B + C - A') + ' is the corner opposite ' + M('A') + ', which would make ' + M('ABDC') +
+                            ' the parallelogram instead. Sketch the order of the letters first.</p>';
+                    }
+                });
+            })();
+
+            /* --- 5. which vector is parallel? --- */
+            (function () {
+                var u, k, flip, perp, perm, i;
+                do {
+                    u = rnz(-4, 4); k = pick([-3, -2, 2, 3]);
+                    flip = scl(k, u); i = ri(0, 2); flip[i] = -flip[i];
+                    perp = reduce(cross(u, pick([[1, 0, 0], [0, 1, 0], [0, 0, 1]])));
+                    var a = ri(0, 2), b = (a + ri(1, 2)) % 3;
+                    perm = u.slice(); perm[a] = u[b]; perm[b] = u[a];
+                } while (isZero(perp) || parallel(perm, u) || parallel(perp, u) || same(perm, perp) || same(perm, flip) || same(perp, flip));
+                var good = scl(k, u);
+                qs.push({
+                    prompt: 'Which vector is parallel to ' + M('\\mathbf u = ' + V(u)) + '?',
+                    type: 'choice',
+                    choices: mc([
+                        { html: M(V(good)), correct: true, key: 'multiple', v: good },
+                        { html: M(V(flip)), correct: false, key: 'onesign', v: flip },
+                        { html: M(V(perp)), correct: false, key: 'perp', v: perp },
+                        { html: M(V(perm)), correct: false, key: 'swap', v: perm }
+                    ]),
+                    meta: { kind: 'parallel', u: u },
+                    explain: function () {
+                        return '<p>Parallel means a scalar multiple: ' + M(V(good) + ' = ' + par(k) + V(u)) + '. Every component is multiplied by the same ' + M(k) + '.</p>' +
+                            '<p class="why">A negative multiple still counts as parallel (it points the opposite way). Changing one sign or ' +
+                            'swapping two components breaks the common ratio, and ' + M(V(perp)) + ' has dot product ' + M(0) + ' with ' + M('\\mathbf u') + ': it is perpendicular.</p>';
+                    }
+                });
+            })();
+
+            return qs;
+        }
+
+        /* =======================================================
+           Stage 3, Section 11.3: dot product and projections
+           ======================================================= */
+        function stageDot() {
+            var qs = [];
+            function t1pair(u, v) {
+                return (same(u, [2, -1, 2]) && same(v, [1, 2, 2])) || (same(u, [1, 2, -2]) && same(v, [2, -1, 2]));
+            }
+            function projPair() {
+                var u, v;
+                do { u = rv(-4, 4); v = rv(-3, 3); }
+                while (isZero(u) || isZero(v) || dot(u, v) === 0 || parallel(u, v) || t1pair(u, v) ||
+                    v.filter(function (a) { return a !== 0; }).length < 2);
+                return [u, v];
+            }
+
+            /* --- 1. dot product and the angle --- */
+            (function () {
+                var a, b;
+                do { a = randQuad(QUADS.slice(0, 4)); b = randQuad(QUADS.slice(0, 4)); }
+                while (dot(a.v, b.v) === 0 || t1pair(a.v, b.v) || parallel(a.v, b.v));
+                var u = a.v, v = b.v, D = dot(u, v), den = a.d * b.d;
+                qs.push({
+                    prompt: 'Let ' + M('\\mathbf u = ' + V(u)) + ' and ' + M('\\mathbf v = ' + V(v)) + '. Find ' + M('\\mathbf u\\cdot\\mathbf v') +
+                        ' and the cosine of the angle ' + M('\\theta') + ' between them.',
+                    type: 'num', labels: [M('\\mathbf u\\cdot\\mathbf v'), M('\\cos\\theta')], answer: [D, D / den], show: [M(D), M(ftex(D, den))],
+                    meta: { kind: 'cos', u: u, v: v },
+                    explain: function () {
+                        return '<p>' + M('\\mathbf u\\cdot\\mathbf v = ' + [0, 1, 2].map(function (i) { return par(u[i]) + '\\cdot' + par(v[i]); }).join(' + ') + ' = ' + D) +
+                            ', ' + M('\\|\\mathbf u\\| = ' + a.d) + ', ' + M('\\|\\mathbf v\\| = ' + b.d) + '.</p>' +
+                            MD('\\cos\\theta = \\frac{\\mathbf u\\cdot\\mathbf v}{\\|\\mathbf u\\|\\,\\|\\mathbf v\\|} = \\frac{' + D + '}{' + a.d + '\\cdot' + b.d + '} = ' + ftex(D, den)) +
+                            '<p class="why">The sign tells you the kind of angle before any arithmetic: ' +
+                            (D > 0 ? 'positive dot product, so ' + M('\\theta') + ' is acute.' : 'negative dot product, so ' + M('\\theta') + ' is obtuse.') +
+                            ' A dot product of ' + M(0) + ' would mean a right angle.</p>';
+                    }
+                });
+            })();
+
+            /* --- 2. make them orthogonal --- */
+            (function () {
+                var a, b, p, q, r;
+                do { a = nz(-5, 5); b = nz(-5, 5); p = nz(-5, 5); q = nz(-5, 5); r = nz(-4, 4); } while (a * p + b * q === 0);
+                var s = a * p + b * q;
+                qs.push({
+                    prompt: 'For what value of ' + M('c') + ' are ' + M(vec(a, b, 'c')) + ' and ' + M(vec(p, q, r)) + ' orthogonal?',
+                    type: 'num', labels: [M('c')], answer: [-s / r], show: [M(ftex(-s, r))],
+                    meta: { kind: 'orth', u: [a, b], v: [p, q, r] },
+                    explain: function () {
+                        return '<p>Orthogonal means the dot product is ' + M(0) + ':</p>' +
+                            MD(par(a) + '\\cdot' + par(p) + ' + ' + par(b) + '\\cdot' + par(q) + ' + ' + par(r) + 'c = ' + tp([[s, ''], [r, 'c']]) + ' = 0') +
+                            '<p>so ' + M('c = ' + ftex(-s, r)) + '.</p><p class="why">Orthogonal is about the dot product, never the cross product.</p>';
+                    }
+                });
+            })();
+
+            /* --- 3. the vector projection --- */
+            (function () {
+                var pr = projPair(), u = pr[0], v = pr[1], D = dot(u, v), n2 = dot(v, v);
+                var num = scl(D, v);
+                qs.push({
+                    prompt: 'Let ' + M('\\mathbf u = ' + V(u)) + ' and ' + M('\\mathbf v = ' + V(v)) + '. Find ' +
+                        M('\\operatorname{proj}_{\\mathbf v}\\mathbf u = \\langle p_1, p_2, p_3\\rangle') + '.',
+                    type: 'num', labels: [M('p_1'), M('p_2'), M('p_3')],
+                    answer: num.map(function (a) { return a / n2; }), show: num.map(function (a) { return M(ftex(a, n2)); }),
+                    meta: { kind: 'proj', u: u, v: v },
+                    explain: function () {
+                        return '<p>' + M('\\mathbf u\\cdot\\mathbf v = ' + D) + ' and ' + M('\\|\\mathbf v\\|^2 = ' + n2) + ', so</p>' +
+                            MD('\\operatorname{proj}_{\\mathbf v}\\mathbf u = \\frac{\\mathbf u\\cdot\\mathbf v}{\\|\\mathbf v\\|^2}\\,\\mathbf v = ' +
+                                ftex(D, n2) + V(v) + ' = ' + VF(num, n2)) + projFig() +
+                            '<p class="why">The answer is always a multiple of ' + M('\\mathbf v') + ' (the direction you project <em>onto</em>). ' +
+                            'Two common slips: dividing by ' + M('\\|\\mathbf v\\|') + ' instead of ' + M('\\|\\mathbf v\\|^2') + ', and using ' +
+                            M('\\|\\mathbf u\\|^2') + '.</p>';
+                    }
+                });
+            })();
+
+            /* --- 4. the perpendicular piece --- */
+            (function () {
+                var pr = projPair(), u = pr[0], v = pr[1], D = dot(u, v), n2 = dot(v, v);
+                var u1 = scl(D, v), u2 = sub(scl(n2, u), u1);
+                qs.push({
+                    prompt: 'Write ' + M('\\mathbf u = ' + V(u)) + ' as ' + M('\\mathbf u_1 + \\mathbf u_2') + ', where ' + M('\\mathbf u_1') +
+                        ' is parallel to ' + M('\\mathbf v = ' + V(v)) + ' and ' + M('\\mathbf u_2') + ' is orthogonal to ' + M('\\mathbf v') +
+                        '. Find ' + M('\\mathbf u_2 = \\langle a, b, c\\rangle') + '.',
+                    type: 'num', labels: [M('a'), M('b'), M('c')],
+                    answer: u2.map(function (a) { return a / n2; }), show: u2.map(function (a) { return M(ftex(a, n2)); }),
+                    meta: { kind: 'perp', u: u, v: v },
+                    explain: function () {
+                        return '<p>First the parallel piece: ' + M('\\mathbf u_1 = \\operatorname{proj}_{\\mathbf v}\\mathbf u = ' + ftex(D, n2) + V(v) + ' = ' + VF(u1, n2)) + '.</p>' +
+                            '<p>Then ' + M('\\mathbf u_2 = \\mathbf u - \\mathbf u_1 = ' + VF(u2, n2)) + '.</p>' + projFig() +
+                            '<p class="why">Check it: ' + M('\\mathbf u_2\\cdot\\mathbf v') + ' should be ' + M(0) + ', and it is. That check catches almost every arithmetic slip.</p>';
+                    }
+                });
+            })();
+
+            /* --- 5. work --- */
+            (function () {
+                var F, P, Q, W;
+                do { F = rv(-3, 8); P = rv(-4, 4); Q = rv(-4, 4); W = dot(F, sub(Q, P)); } while (isZero(F) || W <= 0 || same(P, Q));
+                var d = sub(Q, P);
+                qs.push({
+                    prompt: 'A constant force ' + M('\\mathbf F = ' + V(F)) + ' (newtons) moves an object in a straight line from ' + M(P3(P)) + ' to ' + M(P3(Q)) +
+                        ' (meters). How much work does the force do, in joules?',
+                    type: 'num', labels: ['work'], answer: [W], show: [M(W)],
+                    meta: { kind: 'work', F: F, P: P, Q: Q },
+                    explain: function () {
+                        return '<p>The displacement is ' + M('\\mathbf D = ' + V(d)) + ', and work is the dot product:</p>' +
+                            MD('W = \\mathbf F\\cdot\\mathbf D = ' + [0, 1, 2].map(function (i) { return par(F[i]) + '\\cdot' + par(d[i]); }).join(' + ') + ' = ' + W) +
+                            '<p class="why">Use the displacement ' + M('Q - P') + ', not the position ' + M(P3(Q)) + '. Work is a number (a scalar), not a vector.</p>';
+                    }
+                });
+            })();
+
+            return qs;
+        }
+
+        /* =======================================================
+           Stage 4, Section 11.4: the cross product
+           ======================================================= */
+        function stageCross() {
+            var qs = [];
+
+            /* --- 1. compute a cross product --- */
+            (function () {
+                var u, v;
+                do { u = rv(-4, 4); v = rv(-4, 4); }
+                while (parallel(u, v) || u.filter(function (a) { return a !== 0; }).length < 2 || v.filter(function (a) { return a !== 0; }).length < 2 ||
+                    (same(u, [-1, 2, 0]) && same(v, [-1, 0, 3])) || (same(u, [-4, 3, 0]) && same(v, [-4, 0, 1])));
+                var w = cross(u, v);
+                qs.push({
+                    prompt: 'Find ' + M('\\mathbf u\\times\\mathbf v = \\langle a, b, c\\rangle') + ' for ' + M('\\mathbf u = ' + V(u)) + ' and ' + M('\\mathbf v = ' + V(v)) + '.',
+                    type: 'num', labels: [M('a'), M('b'), M('c')], answer: w, show: w.map(function (a) { return M(a); }),
+                    meta: { kind: 'cross', u: u, v: v },
+                    explain: function () {
+                        return MD('\\mathbf u\\times\\mathbf v = \\begin{vmatrix} \\mathbf i & \\mathbf j & \\mathbf k \\\\ ' + u.join(' & ') + ' \\\\ ' + v.join(' & ') + ' \\end{vmatrix}') +
+                            MD('= \\bigl(' + par(u[1]) + '\\cdot' + par(v[2]) + ' - ' + par(u[2]) + '\\cdot' + par(v[1]) + '\\bigr)\\mathbf i - \\bigl(' +
+                                par(u[0]) + '\\cdot' + par(v[2]) + ' - ' + par(u[2]) + '\\cdot' + par(v[0]) + '\\bigr)\\mathbf j') +
+                            MD('+ \\bigl(' + par(u[0]) + '\\cdot' + par(v[1]) + ' - ' + par(u[1]) + '\\cdot' + par(v[0]) + '\\bigr)\\mathbf k = ' + V(w)) +
+                            '<p class="why">The middle term carries a minus sign, which is the most common slip. Check your answer: it must have dot product ' +
+                            M(0) + ' with both ' + M('\\mathbf u') + ' and ' + M('\\mathbf v') + '.</p>';
+                    }
+                });
+            })();
+
+            /* --- 2. area of a triangle --- */
+            (function () {
+                var P, Q, R, c;
+                do {
+                    P = rv(-3, 4); Q = rv(-3, 4); R = rv(-3, 4); c = cross(sub(Q, P), sub(R, P));
+                } while (isZero(c) || [P, Q, R].every(function (X) { return X.filter(function (a) { return a !== 0; }).length <= 1; }));
+                var N = dot(c, c);
+                qs.push({
+                    prompt: 'Find the area of the triangle with vertices ' + M('P' + P3(P)) + ', ' + M('Q' + P3(Q)) + ' and ' + M('R' + P3(R)) + '.',
+                    type: 'num', labels: ['area'], answer: [Math.sqrt(N) / 2], show: [M(sqrtOver(N, 2))],
+                    meta: { kind: 'tri', P: P, Q: Q, R: R },
+                    explain: function () {
+                        return '<p>' + M('\\overrightarrow{PQ} = ' + V(sub(Q, P))) + ', ' + M('\\overrightarrow{PR} = ' + V(sub(R, P))) + ', and ' +
+                            M('\\overrightarrow{PQ}\\times\\overrightarrow{PR} = ' + V(c)) + '.</p>' +
+                            MD('\\text{Area} = \\tfrac12\\bigl\\|\\overrightarrow{PQ}\\times\\overrightarrow{PR}\\bigr\\| = \\tfrac12\\sqrt{' + N + '} = ' + sqrtOver(N, 2)) +
+                            '<p class="why">The length of the cross product is the area of the whole parallelogram. A triangle is half of it.</p>';
+                    }
+                });
+            })();
+
+            /* --- 3. which expressions make sense? --- */
+            (function () {
+                var ask = pick(['undefined', 'scalar']);
+                qs.push({
+                    prompt: ask === 'undefined'
+                        ? 'For vectors ' + M('\\mathbf u, \\mathbf v, \\mathbf w') + ' in three-space, which expression is <strong>not defined</strong>?'
+                        : 'For vectors ' + M('\\mathbf u, \\mathbf v, \\mathbf w') + ' in three-space, which expression is a <strong>scalar</strong> (a number)?',
+                    type: 'choice',
+                    choices: mc([
+                        { html: M('\\mathbf u\\cdot(\\mathbf v\\cdot\\mathbf w)'), correct: ask === 'undefined', key: 'dotdot' },
+                        { html: M('(\\mathbf u\\times\\mathbf v)\\cdot\\mathbf w'), correct: ask === 'scalar', key: 'triple' },
+                        { html: M('\\mathbf u\\times(\\mathbf v\\times\\mathbf w)'), correct: false, key: 'crosscross' },
+                        { html: M('(\\mathbf u\\cdot\\mathbf v)\\,\\mathbf w'), correct: false, key: 'scaled' }
+                    ]),
+                    meta: { kind: 'concept', want: ask === 'undefined' ? 'dotdot' : 'triple' },
+                    explain: function () {
+                        return '<p>Read from the inside out. ' + M('\\mathbf v\\cdot\\mathbf w') + ' is a number, and you cannot dot a vector with a number, so ' +
+                            M('\\mathbf u\\cdot(\\mathbf v\\cdot\\mathbf w)') + ' is not defined. ' + M('\\mathbf u\\times\\mathbf v') + ' is a vector, so ' +
+                            M('(\\mathbf u\\times\\mathbf v)\\cdot\\mathbf w') + ' is a number (the triple product).</p>' +
+                            '<p class="why">' + M('\\mathbf u\\times(\\mathbf v\\times\\mathbf w)') + ' is a vector, and ' + M('(\\mathbf u\\cdot\\mathbf v)\\,\\mathbf w') +
+                            ' is the vector ' + M('\\mathbf w') + ' scaled by a number.</p>';
+                    }
+                });
+            })();
+
+            /* --- 4. algebra of the cross product --- */
+            (function () {
+                var w = rnz(-5, 5), k = pick([2, 3, -2, -3]);
+                var forms = [
+                    { tex: '\\mathbf v\\times(' + k + '\\mathbf u)', m: -k, id: 'v-ku' },
+                    { tex: '(' + k + '\\mathbf u)\\times\\mathbf v', m: k, id: 'ku-v' },
+                    { tex: '\\mathbf v\\times\\mathbf u', m: -1, id: 'v-u' },
+                    { tex: '\\mathbf u\\times(' + k + '\\mathbf u)', m: 0, id: 'u-ku' }
+                ];
+                var f = pick(forms);
+                var pool = [f.m, -f.m, k, -k, 1, -1, 0].filter(function (m, i, a) { return a.indexOf(m) === i; });
+                var picks = [f.m].concat(shuffle(pool.slice(1)).slice(0, 3));
+                function show(m) { return m === 0 ? M('\\mathbf 0 = \\langle 0, 0, 0\\rangle') : M(V(scl(m, w))); }
+                qs.push({
+                    prompt: 'Suppose ' + M('\\mathbf u\\times\\mathbf v = ' + V(w)) + '. What is ' + M(f.tex) + '?',
+                    type: 'choice',
+                    choices: mc(picks.map(function (m) { return { html: show(m), correct: m === f.m, key: 'm' + m, m: m }; })),
+                    meta: { kind: 'cross-alg', form: f.id, k: k, w: w },
+                    explain: function () {
+                        var why = f.id === 'v-ku' ? 'Scalars pull out, and swapping the order flips the sign: ' + M('\\mathbf v\\times(' + k + '\\mathbf u) = ' + k + '(\\mathbf v\\times\\mathbf u) = ' + (-k) + '(\\mathbf u\\times\\mathbf v)') + '.'
+                            : f.id === 'ku-v' ? 'Scalars pull out and the order is unchanged: ' + M('(' + k + '\\mathbf u)\\times\\mathbf v = ' + k + '(\\mathbf u\\times\\mathbf v)') + '.'
+                                : f.id === 'v-u' ? 'The cross product is anticommutative: ' + M('\\mathbf v\\times\\mathbf u = -(\\mathbf u\\times\\mathbf v)') + '.'
+                                    : M('\\mathbf u') + ' and ' + M(k + '\\mathbf u') + ' are parallel, and the cross product of parallel vectors is ' + M('\\mathbf 0') + '.';
+                        return '<p>' + why + ' So the answer is ' + show(f.m) + '.</p>' +
+                            '<p class="why">Right-hand rule: reversing the order reverses the direction. Scalars slide out of either slot.</p>';
+                    }
+                });
+            })();
+
+            /* --- 5. volume of a parallelepiped --- */
+            (function () {
+                var u, v, w, T;
+                do { u = rv(-3, 3); v = rv(-3, 3); w = rv(-3, 3); T = dot(u, cross(v, w)); } while (T === 0 || Math.abs(T) > 40);
+                qs.push({
+                    prompt: 'Find the volume of the parallelepiped (slanted box) with edges ' + M('\\mathbf u = ' + V(u)) + ', ' +
+                        M('\\mathbf v = ' + V(v)) + ' and ' + M('\\mathbf w = ' + V(w)) + '.',
+                    type: 'num', labels: ['volume'], answer: [Math.abs(T)], show: [M(Math.abs(T))],
+                    meta: { kind: 'box', u: u, v: v, w: w },
+                    explain: function () {
+                        return '<p>The volume is the absolute value of the triple product:</p>' +
+                            MD('\\mathbf u\\cdot(\\mathbf v\\times\\mathbf w) = \\begin{vmatrix} ' + u.join(' & ') + ' \\\\ ' + v.join(' & ') + ' \\\\ ' + w.join(' & ') + ' \\end{vmatrix} = ' + T) +
+                            '<p>so the volume is ' + M(Math.abs(T)) + '.</p>' +
+                            '<p class="why">' + (T < 0 ? 'The determinant came out negative; that only says the edges are in left-handed order. Volume is its absolute value.'
+                                : 'A triple product of ' + M(0) + ' would mean the three edges lie in one plane: a flat box.') + '</p>';
+                    }
+                });
+            })();
+
+            return qs;
+        }
+
+        /* =======================================================
+           Stage 5, Section 11.5: lines and planes
+           ======================================================= */
+        function stageLines() {
+            var qs = [];
+            function lineTex(P, d, s) {
+                return AX.map(function (a, i) { return a + ' = ' + tp([[P[i], ''], [d[i], s]]); }).join(',\\ ');
+            }
+
+            /* --- 1. plane through three points --- */
+            (function () {
+                var P, Q, R, n, d, traps;
+                function samePlane(a, b) {
+                    if (!parallel(a.n, b.n)) return false;
+                    var i = a.n[0] !== 0 ? 0 : (a.n[1] !== 0 ? 1 : 2);
+                    return a.d * b.n[i] === b.d * a.n[i];
+                }
+                function on(pl, X) { return dot(pl.n, X) === pl.d; }
+                do {
+                    P = rv(-3, 4); Q = rv(-3, 4); R = rv(-3, 4);
+                    n = reduce(cross(sub(Q, P), sub(R, P)));
+                    if (isZero(n)) continue;
+                    d = dot(n, P);
+                    var nj = [n[0], -n[1], n[2]], pq = reduce(sub(Q, P));
+                    traps = [{ n: nj, d: dot(nj, P), key: 'jsign' }, { n: n, d: -d, key: 'rhs' }, { n: pq, d: dot(pq, P), key: 'pq' }];
+                } while (isZero(n) || n.filter(function (a) { return a !== 0; }).length < 3 || d === 0 || heldNormal(n) ||
+                    traps.some(function (t, i) {
+                        return samePlane(t, { n: n, d: d }) || (on(t, P) && on(t, Q) && on(t, R)) ||
+                            traps.some(function (s, k) { return k < i && samePlane(s, t); });
+                    }));
+                qs.push({
+                    prompt: 'Which is an equation of the plane through ' + M('P' + P3(P)) + ', ' + M('Q' + P3(Q)) + ' and ' + M('R' + P3(R)) + '?',
+                    type: 'choice',
+                    choices: mc([{ html: M(planeTex(n, d)), correct: true, key: 'right', n: n, d: d }].concat(traps.map(function (t) {
+                        return { html: M(planeTex(t.n, t.d)), correct: false, key: t.key, n: t.n, d: t.d };
+                    }))),
+                    meta: { kind: 'plane3', P: P, Q: Q, R: R },
+                    explain: function () {
+                        var c = cross(sub(Q, P), sub(R, P));
+                        return '<p>Two vectors in the plane: ' + M('\\overrightarrow{PQ} = ' + V(sub(Q, P))) + ' and ' + M('\\overrightarrow{PR} = ' + V(sub(R, P))) +
+                            '. Their cross product is a normal: ' + M(V(c)) + (same(c, n) ? '' : ', or more simply ' + M(V(n))) + '.</p>' +
+                            '<p>Use the normal and the point ' + M('P') + ': ' + M(tp([[n[0], grp('x', P[0])], [n[1], grp('y', P[1])], [n[2], grp('z', P[2])]]) + ' = 0') +
+                            ', which is ' + M(planeTex(n, d)) + '.</p>' +
+                            '<p class="why">Check by substituting all three points. The traps: a sign slip in the middle (' + M('\\mathbf j') +
+                            ') term, a sign slip moving the constant across, and using ' + M('\\overrightarrow{PQ}') + ' (which lies <em>in</em> the plane) as the normal.</p>';
+                    }
+                });
+            })();
+
+            /* --- 2. distance from a point to a plane --- */
+            (function () {
+                var q = randQuad([QUADS[2], QUADS[3], QUADS[4], QUADS[5]]), n = q.v, d, Q, num;
+                do { d = ri(-12, 12); Q = rv(-4, 4); num = dot(n, Q) - d; } while (num === 0);
+                qs.push({
+                    prompt: 'Find the distance from the point ' + M('Q' + P3(Q)) + ' to the plane ' + M(planeTex(n, d)) + '.',
+                    type: 'num', labels: ['distance'], answer: [Math.abs(num) / q.d], show: [M(ftex(Math.abs(num), q.d))],
+                    meta: { kind: 'dist-plane', n: n, d: d, Q: Q },
+                    explain: function () {
+                        return MD('\\text{distance} = \\frac{|' + tp([[n[0], '(' + Q[0] + ')'], [n[1], '(' + Q[1] + ')'], [n[2], '(' + Q[2] + ')']]) + ' - ' + par(d) +
+                            '|}{\\sqrt{' + n.map(function (a) { return par(a) + '^2'; }).join(' + ') + '}} = \\frac{' + Math.abs(num) + '}{' + q.d + '}') +
+                            '<p class="why">Substitute the point into ' + M('ax + by + cz - d') + ', take the absolute value, and divide by the length of the normal. ' +
+                            'Forgetting to move ' + M('d') + ' to the left is the usual slip.</p>';
+                    }
+                });
+            })();
+
+            /* --- 3. direction of the line where two planes meet --- */
+            (function () {
+                var n1, n2, dir, s, e1, e2;
+                do {
+                    n1 = rv(-2, 3); n2 = rv(-2, 3);
+                    dir = reduce(cross(n1, n2)); s = reduce(add(n1, n2));
+                } while (isZero(dir) || isZero(s) || isZero(n1) || isZero(n2) || heldNormal(n1) || heldNormal(n2) ||
+                    parallel(s, n1) || parallel(s, n2) || dir.filter(function (a) { return a !== 0; }).length < 2 ||
+                    n1.filter(function (a) { return a !== 0; }).length < 2 || n2.filter(function (a) { return a !== 0; }).length < 2);
+                e1 = ri(-6, 6); e2 = ri(-6, 6);
+                qs.push({
+                    prompt: 'Which vector points along the line where the planes ' + M(planeTex(n1, e1)) + ' and ' + M(planeTex(n2, e2)) + ' meet?',
+                    type: 'choice',
+                    choices: mc([
+                        { html: M(V(dir)), correct: true, key: 'cross', v: dir },
+                        { html: M(V(reduce(n1))), correct: false, key: 'n1', v: reduce(n1) },
+                        { html: M(V(reduce(n2))), correct: false, key: 'n2', v: reduce(n2) },
+                        { html: M(V(s)), correct: false, key: 'sum', v: s }
+                    ]),
+                    meta: { kind: 'line-dir', n1: n1, n2: n2 },
+                    explain: function () {
+                        return '<p>The line lies in both planes, so it is perpendicular to both normals. The cross product of the normals does that:</p>' +
+                            MD(V(n1) + '\\times' + V(n2) + ' = ' + V(cross(n1, n2)) + (same(cross(n1, n2), dir) ? '' : '\\ \\parallel\\ ' + V(dir))) +
+                            '<p class="why">A normal points <em>out of</em> its plane, so it cannot be the line\'s direction. To finish the line, find one point ' +
+                            'that satisfies both equations (setting ' + M('z = 0') + ' often works).</p>';
+                    }
+                });
+            })();
+
+            /* --- 4. where a line meets a plane --- */
+            (function () {
+                var P, d, n, t0, X, e;
+                do {
+                    P = rv(-3, 3); d = rv(-3, 3); n = rv(-3, 3); t0 = pick([-2, -1, 1, 2, 3]);
+                    X = add(P, scl(t0, d)); e = dot(n, X);
+                } while (isZero(d) || isZero(n) || dot(n, d) === 0 || heldNormal(n) || n.filter(function (a) { return a !== 0; }).length < 2 ||
+                    d.filter(function (a) { return a !== 0; }).length < 2);
+                qs.push({
+                    prompt: 'Where does the line ' + M(lineTex(P, d, 't')) + ' meet the plane ' + M(planeTex(n, e)) + '?',
+                    type: 'num', labels: [M('x'), M('y'), M('z')], answer: X, show: X.map(function (a) { return M(a); }),
+                    meta: { kind: 'line-plane', P: P, d: d, n: n, e: e },
+                    explain: function () {
+                        return '<p>Substitute the line into the plane and solve for ' + M('t') + ':</p>' +
+                            MD(tp([[n[0], '(' + tp([[P[0], ''], [d[0], 't']]) + ')'], [n[1], '(' + tp([[P[1], ''], [d[1], 't']]) + ')'], [n[2], '(' + tp([[P[2], ''], [d[2], 't']]) + ')']]) + ' = ' + e) +
+                            MD(tp([[dot(n, P), ''], [dot(n, d), 't']]) + ' = ' + e + '\\quad\\Longrightarrow\\quad t = ' + t0) +
+                            '<p>Then put ' + M('t = ' + t0) + ' back into the line: ' + M(P3(X)) + '.</p>' +
+                            '<p class="why">The answer is a point, so finish by substituting ' + M('t') + '. If ' + M('t') + ' had cancelled out, the line would be parallel ' +
+                            'to the plane (no point, or the whole line if the equation still held).</p>';
+                    }
+                });
+            })();
+
+            /* --- 5. parallel, intersecting, or skew? --- */
+            (function () {
+                var kind = pick(['parallel', 'intersect', 'skew']), P1, d1, P2, d2, kk = 1;
+                function cls() {
+                    var w = sub(P2, P1);
+                    if (parallel(d1, d2)) return parallel(w, d1) ? 'same' : 'parallel';
+                    return dot(w, cross(d1, d2)) === 0 ? 'intersect' : 'skew';
+                }
+                do {
+                    P1 = rv(-3, 3); d1 = rv(-3, 3);
+                    if (kind === 'parallel') { kk = pick([2, -1, -2]); d2 = scl(kk, d1); P2 = add(P1, rv(-3, 3)); }
+                    else {
+                        d2 = rv(-3, 3);
+                        var X = add(P1, scl(pick([1, 2, -1]), d1));
+                        P2 = sub(X, scl(pick([1, -1, 2]), d2));
+                        if (kind === 'skew') P2 = add(P2, rv(-2, 2));
+                    }
+                } while (isZero(d1) || isZero(d2) || d1.filter(function (a) { return a !== 0; }).length < 2 ||
+                    d2.filter(function (a) { return a !== 0; }).length < 2 || cls() !== kind);
+                var c = cross(d1, d2), w = sub(P2, P1);
+                qs.push({
+                    prompt: 'How are these two lines related?' + MD('L_1:\\ ' + lineTex(P1, d1, 't')) + MD('L_2:\\ ' + lineTex(P2, d2, 's')),
+                    type: 'choice',
+                    choices: mc([
+                        { html: 'parallel (and different)', correct: kind === 'parallel', key: 'parallel' },
+                        { html: 'they intersect in one point', correct: kind === 'intersect', key: 'intersect' },
+                        { html: 'skew', correct: kind === 'skew', key: 'skew' },
+                        { html: 'they are the same line', correct: false, key: 'same' }
+                    ]),
+                    meta: { kind: 'lines', P1: P1, d1: d1, P2: P2, d2: d2 },
+                    explain: function () {
+                        var first = '<p>The directions are ' + M(V(d1)) + ' and ' + M(V(d2)) + '. ';
+                        if (kind === 'parallel') return first + 'The second is ' + M(kk) + ' times the first, so the lines are parallel. ' +
+                            M(P3(P2)) + ' is on ' + M('L_2') + ' but not on ' + M('L_1') + ', so they are different lines.</p>' +
+                            '<p class="why">Parallel directions leave two options: the same line or two different parallel lines. Test one point.</p>';
+                        return first + 'They are not multiples, so the lines are not parallel. Set the coordinates equal and solve two of the equations for ' + M('t') + ' and ' + M('s') + '.</p>' +
+                            (kind === 'intersect'
+                                ? '<p>The solution also satisfies the third equation, so the lines meet in one point.</p>'
+                                : '<p>The solution of two equations fails the third, so the lines never meet. Not parallel and not meeting means skew.</p>') +
+                            '<p class="why">A shortcut: the lines meet exactly when ' + M('(P_2 - P_1)\\cdot(\\mathbf d_1\\times\\mathbf d_2) = 0') + '. Here that is ' +
+                            M(V(w) + '\\cdot' + V(c) + ' = ' + dot(w, c)) + '.</p>';
+                    }
+                });
+            })();
+
+            return qs;
+        }
+
+        /* =======================================================
+           Stage 6, Section 12.1: motion
+           ======================================================= */
+        function stageMotion() {
+            var qs = [];
+            function polyTex(c) {   /* c0 + c1 t + c2 t^2 + c3 t^3 */
+                return tp([[c[3] || 0, 't^3'], [c[2] || 0, 't^2'], [c[1] || 0, 't'], [c[0] || 0, '']]);
+            }
+            function polySym(c) { return '(' + (c[0] || 0) + ')+(' + (c[1] || 0) + ')*t+(' + (c[2] || 0) + ')*t**2+(' + (c[3] || 0) + ')*t**3'; }
+            function at(c, T) { return (c[0] || 0) + (c[1] || 0) * T + (c[2] || 0) * T * T + (c[3] || 0) * T * T * T; }
+
+            /* --- 1. velocity from acceleration --- */
+            (function () {
+                var a, v0, T, zi;
+                do {
+                    zi = ri(0, 2);
+                    var order = shuffle(['t', 'c']), k = 0;
+                    a = [0, 1, 2].map(function (i) {
+                        if (i === zi) return [0, 0];
+                        return order[k++] === 't' ? [0, pick([-6, -4, -2, 2, 4, 6, 12])] : [nz(-6, 6), 0];
+                    });
+                    v0 = rv(-4, 5); v0[zi] = nz(-4, 5); T = pick([1, 2]);
+                } while ((same(a.map(polySym), [[0, 6], [0, 0], [-2, 0]].map(polySym)) && same(v0, [0, 4, 2])) ||
+                    (same(a.map(polySym), [[0, 0], [0, 12], [-6, 0]].map(polySym)) && same(v0, [3, 0, 6])));
+                var vT = [0, 1, 2].map(function (i) { return v0[i] + a[i][0] * T + a[i][1] * T * T / 2; });
+                var vt = [0, 1, 2].map(function (i) { return [v0[i], a[i][0], a[i][1] / 2]; });
+                qs.push({
+                    prompt: 'A particle has acceleration ' + M('\\mathbf a(t) = ' + vec(polyTex(a[0]), polyTex(a[1]), polyTex(a[2]))) + ' and initial velocity ' +
+                        M('\\mathbf v(0) = ' + V(v0)) + '. Find ' + M('\\mathbf v(' + T + ')') + '.',
+                    type: 'num', labels: ['first', 'second', 'third'].map(function (s) { return s + ' component'; }),
+                    answer: vT, show: vT.map(function (x) { return M(x); }),
+                    meta: { kind: 'vel', a: a.map(polySym), v0: v0, T: T },
+                    explain: function () {
+                        return '<p>Integrate each component and use ' + M('\\mathbf v(0)') + ' for the constants:</p>' +
+                            MD('\\mathbf v(t) = ' + vec(polyTex(vt[0]), polyTex(vt[1]), polyTex(vt[2]))) +
+                            '<p>so ' + M('\\mathbf v(' + T + ') = ' + V(vT)) + '.</p>' +
+                            '<p class="why">The component with zero acceleration does not become ' + M(0) + '. It stays at its starting value, ' + M(v0[zi]) + '.</p>';
+                    }
+                });
+            })();
+
+            /* --- 2. position from velocity --- */
+            (function () {
+                var v, r0, T;
+                do {
+                    v = [0, 1, 2].map(function () { return [ri(-4, 4), pick([0, -2, 2, 4, -4]), 0, 0]; });
+                    v[ri(0, 2)][2] = pick([3, -3, 6]);
+                    r0 = rv(-3, 4); T = pick([1, 2]);
+                } while (v.some(function (c) { return c[0] === 0 && c[1] === 0 && c[2] === 0; }));
+                var rt = v.map(function (c, i) { return [r0[i], c[0], c[1] / 2, c[2] / 3]; });
+                var rT = rt.map(function (c) { return at(c, T); });
+                qs.push({
+                    prompt: 'A particle has velocity ' + M('\\mathbf v(t) = ' + vec(polyTex(v[0]), polyTex(v[1]), polyTex(v[2]))) + ' and starts at ' +
+                        M('\\mathbf r(0) = ' + V(r0)) + '. Where is it at ' + M('t = ' + T) + '?',
+                    type: 'num', labels: [M('x'), M('y'), M('z')], answer: rT, show: rT.map(function (x) { return M(x); }),
+                    meta: { kind: 'pos', v: v.map(polySym), r0: r0, T: T },
+                    explain: function () {
+                        return '<p>Integrate each component, using ' + M('\\mathbf r(0)') + ' for the constants:</p>' +
+                            MD('\\mathbf r(t) = ' + vec(polyTex(rt[0]), polyTex(rt[1]), polyTex(rt[2]))) +
+                            '<p>so ' + M('\\mathbf r(' + T + ') = ' + V(rT)) + '.</p>' +
+                            '<p class="why">The constant of integration is the starting position, not ' + M(0) + '. Check: ' + M('\\mathbf r(0)') + ' should give back ' + M(V(r0)) + '.</p>';
+                    }
+                });
+            })();
+
+            /* --- 3. the highest point --- */
+            (function () {
+                var ts = pick([1, 2, 3]), dd = pick([2, 4, 6, 8]), c = dd * ts, z0 = ri(1, 10);
+                var vx = nz(-4, 5), vy = nz(-4, 5), x0 = ri(-3, 3), y0 = ri(-3, 3);
+                var H = z0 + c * ts - dd * ts * ts / 2;
+                qs.push({
+                    prompt: 'A ball has velocity ' + M('\\mathbf v(t) = ' + vec(vx, vy, tp([[c, ''], [-dd, 't']]))) + ' and ' + M('\\mathbf r(0) = ' + vec(x0, y0, z0)) +
+                        ', with ' + M('z') + ' measuring height. When does it reach its highest point, and how high is it then?',
+                    type: 'num', labels: ['time ' + M('t'), 'height ' + M('z')], answer: [ts, H], show: [M(ts), M(H)],
+                    meta: { kind: 'top', c: c, d: dd, z0: z0 },
+                    explain: function () {
+                        return '<p>The height is ' + M('z(t) = ' + tp([[-dd / 2, 't^2'], [c, 't'], [z0, '']])) + '. It is highest when the vertical velocity is ' + M(0) + ':</p>' +
+                            MD(tp([[c, ''], [-dd, 't']]) + ' = 0 \\quad\\Longrightarrow\\quad t = ' + ts) +
+                            '<p>and then ' + M('z(' + ts + ') = ' + H) + '.</p>' +
+                            '<p class="why">Only the ' + M('z') + '-component matters for height. Setting the whole speed to zero does not work, because the ball is still moving sideways at the top.</p>';
+                    }
+                });
+            })();
+
+            /* --- 4. speed --- */
+            (function () {
+                var al = pick([1, 2, -1, 3]), be = nz(-4, 4), ga = pick([1, -1, 2]), T = pick([1, 2]);
+                var order = shuffle([0, 1, 2]);
+                var comps = [[0, 0, al, 0], [0, be, 0, 0], [0, 0, 0, ga]];
+                var r = [comps[order[0]], comps[order[1]], comps[order[2]]];
+                var rp = r.map(function (c) { return [c[1], 2 * c[2], 3 * c[3], 0]; });
+                var vT = rp.map(function (c) { return at(c, T); });
+                var S2 = dot(vT, vT);
+                qs.push({
+                    prompt: 'Find the speed of ' + M('\\mathbf r(t) = ' + vec(polyTex(r[0]), polyTex(r[1]), polyTex(r[2]))) + ' at ' + M('t = ' + T) + '.',
+                    type: 'num', labels: ['speed'], answer: [Math.sqrt(S2)], show: [M(sqrtTex(S2))],
+                    meta: { kind: 'speed', r: r.map(polySym), T: T },
+                    explain: function () {
+                        return '<p>' + M('\\mathbf r\'(t) = ' + vec(polyTex(rp[0]), polyTex(rp[1]), polyTex(rp[2]))) + ', so ' + M('\\mathbf r\'(' + T + ') = ' + V(vT)) + '.</p>' +
+                            MD('\\text{speed} = \\|\\mathbf r\'(' + T + ')\\| = \\sqrt{' + vT.map(function (a) { return par(a) + '^2'; }).join(' + ') + '} = ' + sqrtTex(S2)) +
+                            '<p class="why">Speed is the length of the velocity vector, a number. Differentiate first, then substitute ' + M('t = ' + T) + '.</p>';
+                    }
+                });
+            })();
+
+            /* --- 5. the zero-component trap --- */
+            (function () {
+                var zi = ri(0, 2), p = pick([2, 4, 6, -6]), q = nz(-5, 5), v0 = rnz(-5, 6);
+                var a = [0, 0, 0]; var others = [0, 1, 2].filter(function (i) { return i !== zi; });
+                var at_ = []; at_[zi] = '0'; at_[others[0]] = tp([[p, 't']]); at_[others[1]] = String(q);
+                var name = ['first', 'second', 'third'][zi];
+                qs.push({
+                    prompt: 'A particle has ' + M('\\mathbf a(t) = ' + vec(at_[0], at_[1], at_[2])) + ' and ' + M('\\mathbf v(0) = ' + V(v0)) +
+                        '. What is the ' + name + ' component of ' + M('\\mathbf v(t)') + '?',
+                    type: 'choice',
+                    choices: mc([
+                        { html: M(v0[zi]), correct: true, key: 'const' },
+                        { html: M(0), correct: false, key: 'zero' },
+                        { html: M(tp([[v0[zi], 't']])), correct: false, key: 'times-t' },
+                        { html: M(tp([[v0[zi], ''], [1, 't']])), correct: false, key: 'plus-t' }
+                    ]),
+                    meta: { kind: 'concept', want: 'const' },
+                    explain: function () {
+                        return '<p>Its acceleration is ' + M(0) + ', so that component of velocity never changes. An antiderivative of ' + M(0) + ' is a constant, and ' +
+                            M('\\mathbf v(0)') + ' says the constant is ' + M(v0[zi]) + '.</p>' +
+                            '<p class="why">The classic slip here is writing ' + M(0) + ' because the acceleration was ' + M(0) + '. Zero acceleration means constant velocity, not zero velocity.</p>';
+                    }
+                });
+            })();
+
+            return qs;
+        }
+
+        /* =======================================================
+           Stage 7, Sections 12.2-12.3: arc length, T and N
+           ======================================================= */
+        function stageHelix() {
+            var qs = [];
+            /* helices <a cos t, a sin t, b t>; (3,4), (5,12) and their multiples were Test 1 */
+            var PYTH = [[4, 3, 5], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25], [20, 21, 29], [21, 20, 29]];
+            function co(a) { return a === 1 ? '' : String(a); }
+            function helixTex(a, b) { return vec(co(a) + '\\cos t', co(a) + '\\sin t', co(b) + 't'); }
+
+            /* --- 1. speed and length of a helix --- */
+            (function () {
+                var h = Math.random() < 0.6 ? pick(PYTH) : pick([[1, 1], [2, 1], [1, 2], [2, 3], [3, 1], [1, 3]]);
+                var a = h[0], b = h[1], c2 = a * a + b * b, k = pick([1, 2, 4]);
+                var cT = sqrtTex(c2);
+                var Lshow = k === 1 ? cT + '\\pi' : (sqrtParts(c2).m === 1 ? (k * sqrtParts(c2).k) + '\\pi' : (k * sqrtParts(c2).k) + '\\sqrt{' + sqrtParts(c2).m + '}\\,\\pi');
+                qs.push({
+                    prompt: 'For the helix ' + M('\\mathbf r(t) = ' + helixTex(a, b)) + ', find the speed and the length of the curve for ' + M('0 \\le t \\le ' + (k === 1 ? '' : k) + '\\pi') + '.',
+                    type: 'num', labels: ['speed', 'length'], answer: [Math.sqrt(c2), k * Math.PI * Math.sqrt(c2)], show: [M(cT), M(Lshow)],
+                    meta: { kind: 'helix-len', a: a, b: b, k: k },
+                    explain: function () {
+                        return '<p>' + M('\\mathbf r\'(t) = ' + vec('-' + co(a) + '\\sin t', co(a) + '\\cos t', b)) + ', so</p>' +
+                            MD('\\|\\mathbf r\'(t)\\| = \\sqrt{' + co(a * a) + '\\sin^2 t + ' + co(a * a) + '\\cos^2 t + ' + (b * b) + '} = \\sqrt{' + c2 + '}' + (cT === '\\sqrt{' + c2 + '}' ? '' : ' = ' + cT)) +
+                            '<p>The speed is constant, so the length is speed times time: ' + M(cT + '\\cdot' + (k === 1 ? '' : k) + '\\pi = ' + Lshow) + '.</p>' +
+                            '<p class="why">' + M('\\sin^2 t + \\cos^2 t = 1') + ' is what makes a helix\'s speed constant. Length is ' + M('\\int_a^b \\|\\mathbf r\'(t)\\|\\,dt') +
+                            ', the speed integrated over time.</p>';
+                    }
+                });
+            })();
+
+            /* --- 2. the unit tangent at a point --- */
+            (function () {
+                var h = pick(PYTH), a = h[0], b = h[1], c = h[2];
+                var t0 = pick([['0', 0], ['\\tfrac{\\pi}{2}', Math.PI / 2], ['\\pi', Math.PI]]);
+                var s = Math.round(Math.sin(t0[1])), cs = Math.round(Math.cos(t0[1]));
+                var T = [-a * s, a * cs, b];
+                qs.push({
+                    prompt: 'For ' + M('\\mathbf r(t) = ' + helixTex(a, b)) + ', find the unit tangent vector ' + M('\\mathbf T = \\langle T_1, T_2, T_3\\rangle') + ' at ' + M('t = ' + t0[0]) + '.',
+                    type: 'num', labels: [M('T_1'), M('T_2'), M('T_3')], answer: T.map(function (x) { return x / c; }), show: T.map(function (x) { return M(ftex(x, c)); }),
+                    meta: { kind: 'helix-T', a: a, b: b, t0: t0[1] },
+                    explain: function () {
+                        return '<p>' + M('\\mathbf r\'(t) = ' + vec('-' + co(a) + '\\sin t', co(a) + '\\cos t', b)) + ' has constant length ' + M('\\sqrt{' + (a * a) + ' + ' + (b * b) + '} = ' + c) + ', so</p>' +
+                            MD('\\mathbf T(t) = \\frac{\\mathbf r\'(t)}{\\|\\mathbf r\'(t)\\|} = ' + vec('-\\tfrac{' + a + '}{' + c + '}\\sin t', '\\tfrac{' + a + '}{' + c + '}\\cos t', '\\tfrac{' + b + '}{' + c + '}')) +
+                            '<p>At ' + M('t = ' + t0[0]) + ': ' + M('\\sin t = ' + s) + ', ' + M('\\cos t = ' + cs) + ', so ' + M('\\mathbf T = ' + VF(T, c)) + '.</p>' +
+                            '<p class="why">Divide by the length before or after substituting; both work. The third component never changes because the helix climbs at a steady rate.</p>';
+                    }
+                });
+            })();
+
+            /* --- 3. the principal normal --- */
+            (function () {
+                var h = pick(PYTH), a = h[0], b = h[1], c = h[2], fa = ftex(a, c);
+                qs.push({
+                    prompt: 'For ' + M('\\mathbf r(t) = ' + helixTex(a, b)) + ', which is the principal unit normal ' + M('\\mathbf N(t)') + '?',
+                    type: 'choice',
+                    choices: mc([
+                        { html: M(vec('-\\cos t', '-\\sin t', 0)), correct: true, key: 'right', e: ['-cos(t)', '-sin(t)', '0'] },
+                        { html: M(vec('\\cos t', '\\sin t', 0)), correct: false, key: 'out', e: ['cos(t)', 'sin(t)', '0'] },
+                        { html: M(vec('-' + fa + '\\cos t', '-' + fa + '\\sin t', 0)), correct: false, key: 'Tprime', e: ['-' + a + '/' + c + '*cos(t)', '-' + a + '/' + c + '*sin(t)', '0'] },
+                        { html: M(vec('-\\sin t', '\\cos t', 0)), correct: false, key: 'tangent', e: ['-sin(t)', 'cos(t)', '0'] }
+                    ]),
+                    meta: { kind: 'helix-N', a: a, b: b },
+                    explain: function () {
+                        return '<p>' + M('\\mathbf T(t) = ' + vec('-' + fa + '\\sin t', fa + '\\cos t', ftex(b, c))) + ', so ' + M('\\mathbf T\'(t) = ' + vec('-' + fa + '\\cos t', '-' + fa + '\\sin t', 0)) +
+                            ', which has length ' + M(fa) + '. Dividing by it:</p>' + MD('\\mathbf N(t) = \\frac{\\mathbf T\'(t)}{\\|\\mathbf T\'(t)\\|} = ' + vec('-\\cos t', '-\\sin t', 0)) + helixTopFig() +
+                            '<p class="why">' + M('\\mathbf N') + ' is a unit vector, so ' + M('\\mathbf T\'') + ' alone is not enough. For any helix around the ' + M('z') +
+                            '-axis it points horizontally, straight in toward the axis.</p>';
+                    }
+                });
+            })();
+
+            /* --- 4. a length that comes out exact --- */
+            (function () {
+                var fam = pick([[6, 3, 1, 1], [3, 3, 2, 1], [2, 3, 3, 1], [8, 6, 3, 1], [1, 3, 6, 1], [2, 1, 1, 3]]);
+                var a = fam[0], b = fam[1], c = fam[2] / fam[3], T = pick([1, 2]);
+                var zt = fam[3] === 1 ? (c === 1 ? '' : c) + 't^3' : '\\tfrac{t^3}{3}';
+                var L = a * T + c * T * T * T;
+                var cc = 3 * c;
+                qs.push({
+                    prompt: 'Find the length of ' + M('\\mathbf r(t) = ' + vec((a === 1 ? '' : a) + 't', (b === 1 ? '' : b) + 't^2', zt)) + ' for ' + M('0 \\le t \\le ' + T) + '.',
+                    type: 'num', labels: ['length'], answer: [L], show: [M(ftex(Math.round(L * 3), 3))],
+                    meta: { kind: 'arc-poly', r: [a + '*t', b + '*t**2', fam[2] + '*t**3/' + fam[3]], T: T },
+                    explain: function () {
+                        return '<p>' + M('\\mathbf r\'(t) = ' + vec(a, (2 * b === 1 ? '' : 2 * b) + 't', (cc === 1 ? '' : cc) + 't^2')) + ', and the expression under the root is a perfect square:</p>' +
+                            MD('\\|\\mathbf r\'(t)\\| = \\sqrt{' + (a * a) + ' + ' + (4 * b * b) + 't^2 + ' + (cc * cc) + 't^4} = ' + tp([[a, ''], [cc, 't^2']])) +
+                            MD('L = \\int_0^{' + T + '} \\bigl(' + tp([[a, ''], [cc, 't^2']]) + '\\bigr)\\,dt = ' + ftex(Math.round(L * 3), 3)) +
+                            '<p class="why">Arc length problems on a test are built so the square root simplifies. When it looks hopeless, look for ' + M('(p + qt^2)^2') + '.</p>';
+                    }
+                });
+            })();
+
+            /* --- 5. T and N, the ideas --- */
+            (function () {
+                var ask = pick(['always', 'helixN']);
+                if (ask === 'always') {
+                    qs.push({
+                        prompt: 'For a smooth curve with ' + M('\\mathbf T\'(t) \\ne \\mathbf 0') + ', which statement is <strong>always</strong> true?',
+                        type: 'choice',
+                        choices: mc([
+                            { html: M('\\mathbf T(t)\\cdot\\mathbf N(t) = 0'), correct: true, key: 'dot0' },
+                            { html: M('\\mathbf T(t)\\times\\mathbf N(t) = \\mathbf 0'), correct: false, key: 'cross0' },
+                            { html: M('\\|\\mathbf T\'(t)\\| = 1'), correct: false, key: 'Tp1' },
+                            { html: M('\\mathbf N(t)') + ' points in the direction of motion', correct: false, key: 'motion' }
+                        ]),
+                        meta: { kind: 'concept', want: 'dot0' },
+                        explain: function () {
+                            return '<p>' + M('\\mathbf T') + ' has constant length ' + M(1) + ', so ' + M('\\mathbf T\\cdot\\mathbf T = 1') + '. Differentiating gives ' +
+                                M('2\\,\\mathbf T\\cdot\\mathbf T\' = 0') + ': ' + M('\\mathbf T\'') + ', and so ' + M('\\mathbf N') + ', is perpendicular to ' + M('\\mathbf T') + '.</p>' +
+                                '<p class="why">' + M('\\mathbf T\\times\\mathbf N') + ' is the unit binormal ' + M('\\mathbf B') + ', not zero. ' + M('\\|\\mathbf T\'\\|') +
+                                ' depends on the curve (that is why we divide by it). ' + M('\\mathbf T') + ' points in the direction of motion; ' + M('\\mathbf N') + ' points the way the curve is turning.</p>';
+                        }
+                    });
+                } else {
+                    var h = pick(PYTH);
+                    qs.push({
+                        prompt: 'A particle travels the helix ' + M('\\mathbf r(t) = ' + helixTex(h[0], h[1])) + '. At every moment, which way does ' + M('\\mathbf N') + ' point?',
+                        type: 'choice',
+                        choices: mc([
+                            { html: 'horizontally, straight toward the ' + M('z') + '-axis', correct: true, key: 'in' },
+                            { html: 'horizontally, straight away from the ' + M('z') + '-axis', correct: false, key: 'out' },
+                            { html: 'straight up, parallel to the ' + M('z') + '-axis', correct: false, key: 'up' },
+                            { html: 'along the direction of motion', correct: false, key: 'T' }
+                        ]),
+                        meta: { kind: 'concept', want: 'in' },
+                        explain: function () {
+                            return '<p>' + M('\\mathbf N(t) = ' + vec('-\\cos t', '-\\sin t', 0)) + ' has no ' + M('z') + '-component, and it is the opposite of the horizontal position ' +
+                                M(vec(co(h[0]) + '\\cos t', co(h[0]) + '\\sin t', 0)) + '. So it points straight in toward the axis.</p>' + helixTopFig() +
+                                '<p class="why">The climb is steady, so all the turning is the circular motion seen from above, and a circle always turns toward its center.</p>';
+                        }
+                    });
+                }
+            })();
+
+            return qs;
+        }
+
+        var STAGES = [
+            { id: 'spheres', name: 'Sphere Spotter', sub: 'Centers, radii, and what a sphere touches', item: 'Section 11.1', build: stageSpheres },
+            { id: 'vectors', name: 'Arrow Academy', sub: 'Length, direction, and points between points', item: 'Section 11.2', build: stageVectors },
+            { id: 'dot', name: 'Shadow Casting', sub: 'Angles, orthogonality, and projections', item: 'Section 11.3', build: stageDot },
+            { id: 'cross', name: 'Cross Roads', sub: 'Cross products, areas, and volumes', item: 'Section 11.4', build: stageCross },
+            { id: 'lines', name: 'Plane Crossing', sub: 'Planes, distances, and how lines meet', item: 'Section 11.5', build: stageLines },
+            { id: 'motion', name: 'Launch Pad', sub: 'Velocity, position, and the highest point', item: 'Section 12.1', build: stageMotion },
+            { id: 'helix', name: 'Spiral Staircase', sub: 'Arc length, T, and N', item: 'Sections 12.2–12.3', build: stageHelix }
+        ];
+
+        /* typeset any math in the question panel (MathJax loads asynchronously) */
+        function typeset() {
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([document.getElementById('qPanel')]).catch(function () { });
+            }
+        }
+
+        /* =======================================================
+           game state + engine
+           ======================================================= */
+        var G = {
+            sets: {},          /* stageId -> [questions] */
+            results: {},       /* stageId -> {correct, answered, total, points} */
+            score: 0, streak: 0, best: 0,
+            correct: 0, answered: 0, total: 0,
+            stage: null, idx: 0, attempts: 0, locked: false, selected: null
+        };
+
+        var el = function (id) { return document.getElementById(id); };
+
+        function buildAll() {
+            G.sets = {}; G.results = {};
+            G.score = 0; G.streak = 0; G.best = 0;
+            G.correct = 0; G.answered = 0; G.total = 0;
+            STAGES.forEach(function (s) {
+                var qs = s.build();
+                G.sets[s.id] = qs;
+                G.total += qs.length;
+            });
+            renderMap();
+            renderScore();
+        }
+
+        function renderScore() {
+            el('s-score').textContent = G.score;
+            el('s-streak').textContent = G.streak;
+            el('s-streak').className = 'v' + (G.streak >= 3 ? ' hot' : '');
+            el('s-correct').textContent = G.correct + ' / ' + G.answered;
+            el('s-bar').style.width = (G.total ? (G.answered / G.total * 100) : 0) + '%';
+        }
+
+        function renderMap() {
+            var m = el('map');
+            m.innerHTML = '';
+            STAGES.forEach(function (s, i) {
+                var r = G.results[s.id];
+                var b = document.createElement('button');
+                b.className = 'stage' + (r ? ' done' : '') +
+                    (G.stage && G.stage.id === s.id ? ' current' : '');
+                b.innerHTML = '<span class="badge">Stage ' + (i + 1) + ' &middot; ' + s.item + '</span>' +
+                    '<span class="nm">' + s.name + '</span>' +
+                    '<span class="sub">' + s.sub + '</span>' +
+                    (r ? '<span class="res">' + r.correct + ' of ' + r.total + ' &middot; ' +
+                        r.points + ' pts</span>'
+                        : '<span class="res" style="color:#6E6E6E">' + G.sets[s.id].length +
+                        ' questions</span>');
+                b.addEventListener('click', function () { startStage(i); });
+                m.appendChild(b);
+            });
+        }
+
+        function show(which) {
+            el('mapPanel').classList.toggle('hidden', which !== 'map');
+            el('qPanel').classList.toggle('hidden', which !== 'q');
+            el('rPanel').classList.toggle('hidden', which !== 'r');
+            el('intro').classList.toggle('hidden', which !== 'map');
+        }
+
+        function startStage(i) {
+            G.stage = STAGES[i];
+            G.idx = 0;
+            if (!G.results[G.stage.id]) {
+                G.results[G.stage.id] = { correct: 0, answered: 0, total: G.sets[G.stage.id].length, points: 0 };
+            } else {
+                /* replaying a stage: clear its old tally so it is not double counted */
+                var old = G.results[G.stage.id];
+                G.score -= old.points;
+                G.correct -= old.correct;
+                G.answered -= old.answered;   /* not old.total: the old run may have been quit partway */
+                G.results[G.stage.id] = { correct: 0, answered: 0, total: G.sets[G.stage.id].length, points: 0 };
+            }
+            renderScore();
+            show('q');
+            renderQ();
+        }
+
+        function currentQ() { return G.sets[G.stage.id][G.idx]; }
+
+        function renderQ() {
+            var q = currentQ();
+            G.attempts = 0; G.locked = false; G.selected = null;
+
+            el('q-round').innerHTML = G.stage.name + ' <span style="color:#A2A2A2">&middot; ' +
+                G.stage.item + '</span>';
+            el('q-count').textContent = 'Question ' + (G.idx + 1) + ' of ' + G.sets[G.stage.id].length;
+            el('q-text').innerHTML = q.prompt;
+            el('q-fig').innerHTML = q.fig ? '<div class="figbox">' + q.fig + '</div>' : '';
+            el('q-fb').innerHTML = '';
+            el('btn-check').classList.remove('hidden');
+            el('btn-check').disabled = false;
+            el('btn-check').textContent = 'Check answer';
+            el('btn-next').classList.add('hidden');
+
+            var body = el('q-body');
+            body.innerHTML = '';
+
+            if (q.type === 'choice') {
+                var wrap = document.createElement('div');
+                wrap.className = 'choices';
+                q.choices.forEach(function (c, i) {
+                    var b = document.createElement('button');
+                    b.className = 'choice';
+                    b.type = 'button';
+                    b.dataset.i = i;
+                    b.innerHTML = '<span class="ltr">' + 'ABCD'[i] + '</span><span>' + c.html + '</span>';
+                    b.addEventListener('click', function () {
+                        if (G.locked) return;
+                        wrap.querySelectorAll('.choice').forEach(function (n) { n.classList.remove('sel'); });
+                        b.classList.add('sel');
+                        G.selected = i;
+                    });
+                    wrap.appendChild(b);
+                });
+                body.appendChild(wrap);
+            } else {
+                var f = document.createElement('div');
+                f.className = 'fields';
+                q.labels.forEach(function (lab, i) {
+                    var d = document.createElement('div');
+                    d.className = 'field';
+                    d.innerHTML = '<label for="in' + i + '">' + lab + '</label>' +
+                        '<input id="in' + i + '" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">';
+                    f.appendChild(d);
+                });
+                body.appendChild(f);
+                var first = body.querySelector('input');
+                if (first) setTimeout(function () { first.focus(); }, 30);
+                body.querySelectorAll('input').forEach(function (inp) {
+                    inp.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (!el('btn-next').classList.contains('hidden')) nextQ();
+                            else check();
+                        }
+                    });
+                });
+            }
+            typeset();
+        }
+
+        function check() {
+            var q = currentQ();
+            var ok;
+
+            if (q.type === 'choice') {
+                if (G.selected === null) {
+                    flashFB('near', 'Pick an answer first', 'Choose one of the options, then check it.');
+                    return;
+                }
+                ok = !!q.choices[G.selected].correct;
+            } else {
+                var inputs = Array.prototype.slice.call(el('q-body').querySelectorAll('input'));
+                if (inputs.length !== q.answer.length) return;   /* should never happen */
+                if (inputs.some(function (i) { return i.value.trim() === ''; })) {
+                    flashFB('near', 'Fill in every box',
+                        inputs.length > 1 ? 'Every box needs a value before you can check.'
+                            : 'Type an answer before you check it.');
+                    return;
+                }
+                var bad = inputs.filter(function (i) { return !isFinite(parseNum(i.value)); });
+                if (bad.length) {
+                    flashFB('near', 'That is not a number I can read',
+                        'Use digits, a fraction like 3/8, sqrt(5), or pi. No units or words.');
+                    return;
+                }
+                ok = inputs.every(function (inp, i) {
+                    return matches(parseNum(inp.value), q.answer[i], q.round);
+                });
+                inputs.forEach(function (inp, i) {
+                    inp.classList.remove('right', 'wrong');
+                    inp.classList.add(matches(parseNum(inp.value), q.answer[i], q.round) ? 'right' : 'wrong');
+                });
+            }
+
+            G.attempts++;
+
+            if (ok) {
+                var base = G.attempts === 1 ? 100 : 50;
+                G.streak++;
+                if (G.streak > G.best) G.best = G.streak;
+                var bonus = G.streak >= 3 ? Math.min(75, (G.streak - 2) * 25) : 0;
+                var gained = base + bonus;
+                G.score += gained;
+                G.correct++;
+                G.answered++;
+                G.results[G.stage.id].answered++;
+                G.results[G.stage.id].correct++;
+                G.results[G.stage.id].points += gained;
+                lockIn();
+                showFB('good', 'Correct', gained, bonus, q);
+            } else if (G.attempts === 1) {
+                G.streak = 0;
+                flashFB('near', 'Not quite &mdash; one more try',
+                    'Have another look. A correct answer on the second try is still worth 50 points.');
+                if (q.type === 'choice') {
+                    var sel = el('q-body').querySelector('.choice.sel');
+                    if (sel) { sel.classList.add('wrong'); sel.classList.remove('sel'); sel.disabled = true; }
+                    G.selected = null;
+                }
+            } else {
+                G.streak = 0;
+                G.answered++;
+                G.results[G.stage.id].answered++;
+                lockIn();
+                showFB('bad', 'Not this time', 0, 0, q);
+            }
+            renderScore();
+        }
+
+        function lockIn() {
+            var q = currentQ();
+            G.locked = true;
+            el('btn-check').classList.add('hidden');
+            el('btn-next').classList.remove('hidden');
+            el('btn-next').textContent = (G.idx + 1 < G.sets[G.stage.id].length)
+                ? 'Next question' : 'See stage results';
+            if (q.type === 'choice') {
+                el('q-body').querySelectorAll('.choice').forEach(function (b) {
+                    var i = Number(b.dataset.i);
+                    b.disabled = true;
+                    b.classList.remove('sel');
+                    if (q.choices[i].correct) b.classList.add('right');
+                });
+            } else {
+                el('q-body').querySelectorAll('input').forEach(function (inp) { inp.disabled = true; });
+            }
+        }
+
+        function flashFB(kind, head, msg) {
+            el('q-fb').innerHTML = '<div class="fb ' + kind + '" role="status"><div class="hd">' + head + '</div>' +
+                '<p>' + msg + '</p></div>';
+            typeset();
+        }
+
+        function showFB(kind, head, gained, bonus, q) {
+            var ptline = gained > 0
+                ? ' <span class="pts">+' + gained + ' pts' +
+                (bonus ? ' (' + (gained - bonus) + ' + ' + bonus + ' streak)' : '') + '</span>'
+                : '';
+            var answerLine = '';
+            if (kind === 'bad') {
+                if (q.type === 'choice') {
+                    var right = q.choices.filter(function (c) { return c.correct; })[0];
+                    answerLine = '<p>The answer was <strong>' + right.html + '</strong></p>';
+                } else {
+                    answerLine = '<p>The answer was <strong>' +
+                        q.answer.map(function (a, i) { return q.labels[i] + ' = ' + (q.show ? q.show[i] : fmt(a)); }).join(', ') +
+                        '</strong>.</p>';
+                }
+            }
+            el('q-fb').innerHTML = '<div class="fb ' + kind + '" role="status">' +
+                '<div class="hd">' + head + ptline + '</div>' +
+                answerLine +
+                (typeof q.explain === 'function' ? q.explain() : (q.explain || '')) +
+                '</div>';
+            typeset();
+        }
+
+        function nextQ() {
+            if (G.idx + 1 < G.sets[G.stage.id].length) {
+                G.idx++;
+                renderQ();
+                el('qPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            var doneAll = STAGES.every(function (s) { return G.results[s.id]; });
+            show('r');
+            el('r-score').textContent = G.score;
+
+            var r = G.results[G.stage.id];
+            el('r-title').textContent = doneAll ? 'All seven stages complete' : G.stage.name + ' complete';
+            el('r-line').innerHTML = 'You got <strong>' + r.correct + ' of ' + r.total + '</strong> in ' +
+                G.stage.name + '. Best streak so far: <strong>' + G.best + '</strong>.' +
+                (doneAll ? ' You have now cleared every stage.' : '');
+
+            var grid = el('r-grid');
+            grid.innerHTML = '';
+            STAGES.forEach(function (s) {
+                var res = G.results[s.id];
+                var d = document.createElement('div');
+                var weak = res && res.correct < res.total;
+                d.className = 'rcard' + (weak ? ' weak' : '');
+                d.innerHTML = '<div class="nm">' + s.name + '</div>' +
+                    '<div class="sc">' + (res ? res.correct + '/' + res.total : '&mdash;') + '</div>' +
+                    '<div class="tip">' + (res
+                        ? (weak ? 'Worth another pass &mdash; ' + s.item.toLowerCase()
+                            : 'Clean run &mdash; ' + s.item.toLowerCase())
+                        : 'Not attempted yet') + '</div>';
+                grid.appendChild(d);
+            });
+
+            var weakOnes = STAGES.filter(function (s) {
+                var res = G.results[s.id];
+                return res && res.correct < res.total;
+            });
+            el('r-advice').innerHTML = weakOnes.length
+                ? '<div class="prompt-box"><h3>Where to spend your study time</h3><p>' +
+                weakOnes.map(function (s) {
+                    return '<strong>' + s.name + '</strong> (' + s.item + ')';
+                }).join(', ') + '. Replay those stages &mdash; you will get different problems each time, ' +
+                'so you cannot just memorize the answers.</p></div>'
+                : '<div class="prompt-box"><h3>Nice run</h3><p>No missed questions in the stages you ' +
+                'attempted. Run it again for a fresh set, or go back and do the stages you skipped.</p></div>';
+        }
+
+        /* ---------- wiring ---------- */
+        el('btn-check').addEventListener('click', check);
+        el('btn-next').addEventListener('click', nextQ);
+        el('btn-quit').addEventListener('click', function () { renderMap(); show('map'); });
+        el('btn-map').addEventListener('click', function () { renderMap(); show('map'); });
+        el('btn-start').addEventListener('click', function () { startStage(0); });
+        el('btn-reset').addEventListener('click', function () { buildAll(); show('map'); });
+        el('btn-again').addEventListener('click', function () { buildAll(); startStage(0); });
+
+        /* ---------- go ---------- */
+        buildAll();
+        show('map');
+    </script>
+</body>
+
+</html>

@@ -151,6 +151,11 @@ More sections are on the way.
 ## Review Games
 
 <div class="resource-grid">
+  <a href="test-1-review-game.html" class="resource-card">
+    <div class="resource-meta" style="color: var(--color-accent-green);">Play on Your Own</div>
+    <h4>Test 1 Review Game — §§11.1–12.3</h4>
+    <p class="resource-desc">Seven stages, 35 questions, and a fresh problem set every run. Spheres, vectors, dot and cross products, lines and planes, motion, and arc length with T and N, each with the reasoning, not just the answer.</p>
+  </a>
   <a href="test-3-review-game.html" class="resource-card">
     <div class="resource-meta" style="color: var(--color-accent-green);">Play on Your Own</div>
     <h4>Test 3 Review Game — §§14.1, 14.3–15.2</h4>
@@ -163,7 +168,7 @@ More sections are on the way.
   </a>
   <a href="../review-game/host.html" class="resource-card">
     <div class="resource-meta" style="color: var(--color-accent-green);">Live Game (Host)</div>
-    <h4>Test 1 Review — §§11.1–12.3</h4>
+    <h4>Test 1 Live Game — §§11.1–12.3</h4>
     <p class="resource-desc">Start a live, Kahoot-style review game for the class — students join on their own devices. Pick the combined Test 1 set or drill a single section.</p>
   </a>
   <a href="../review-game/student.html" class="resource-card">
