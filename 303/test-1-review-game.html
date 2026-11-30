@@ -526,8 +526,8 @@
     <header class="hero">
         <div class="container">
             <h1>Test 1 Review Game</h1>
-            <p>Seven stages, Sections 11.1&ndash;12.3 &mdash; spheres, vectors, dot and cross products, lines and planes,
-                motion, and arc length with T and N. Everything Test 1 asked about, ready for the final.
+            <p>Eight stages, Sections 11.1&ndash;12.3 &mdash; spheres, vectors, dot and cross products, lines and planes,
+                quadric surfaces, motion, and arc length with T and N: everything Test 1 asked about, plus 11.6.
                 Every run builds new problems, so you can play it as many times as you like.</p>
         </div>
     </header>
@@ -537,7 +537,7 @@
         <div class="prompt-box" id="intro">
             <h3>How this works</h3>
             <ul>
-                <li>Seven stages, 35 questions. Each stage drills one section of Chapter 11 or 12.</li>
+                <li>Eight stages, 41 questions. Each stage drills one section of Chapter 11 or 12.</li>
                 <li>You get <strong>two tries</strong> per question &mdash; 100 points on the first, 50 on the
                     second.</li>
                 <li>Answer three in a row and your <strong>streak bonus</strong> starts stacking.</li>
@@ -1451,7 +1451,207 @@
         }
 
         /* =======================================================
-           Stage 6, Section 12.1: motion
+           Stage 6, Section 11.6: cylinders and quadric surfaces
+           (not on Test 1 or the final; added for class review)
+           ======================================================= */
+        var QNAMES = {
+            ellipsoid: 'an ellipsoid', hyp1: 'a hyperboloid of one sheet', hyp2: 'a hyperboloid of two sheets',
+            cone: 'an elliptic cone', ellpar: 'an elliptic paraboloid', hyppar: 'a hyperbolic paraboloid'
+        };
+        /* a quadric  c0 x^2 + c1 y^2 + c2 z^2 - L*(lin variable) = K, built so it is the given type */
+        function makeQuadric(type, ax) {
+            var mags = [1, 1, 4, 9, 2, 3], c = [0, 0, 0], lin = -1, L = 0, K = 0;
+            for (var i = 0; i < 3; i++) c[i] = pick(mags);
+            if (type === 'ellpar' || type === 'hyppar') {
+                lin = ax; c[ax] = 0; L = pick([1, 1, 2, 3]);
+                var o = [0, 1, 2].filter(function (i) { return i !== ax; });
+                var sg = pick([1, -1]);
+                c[o[0]] *= sg; c[o[1]] *= (type === 'ellpar' ? sg : -sg);
+            } else {
+                if (type === 'hyp1' || type === 'cone') c[ax] = -c[ax];
+                if (type === 'hyp2') for (var j = 0; j < 3; j++) if (j !== ax) c[j] = -c[j];
+                K = type === 'cone' ? 0 : pick([1, 4, 9, 16, 36]);
+            }
+            return { c: c, lin: lin, L: L, K: K, type: type, ax: ax };
+        }
+        function quadTex(S, moved) {
+            var sqTerms = function (filter, sgn) {
+                return [0, 1, 2].filter(filter).map(function (i) { return [sgn * S.c[i], AX[i] + '^2']; });
+            };
+            if (S.lin >= 0) {
+                return (S.L === 1 ? '' : S.L) + AX[S.lin] + ' = ' + tp(sqTerms(function (i) { return S.c[i] !== 0; }, 1));
+            }
+            if (!moved) return tp(sqTerms(function (i) { return S.c[i] !== 0; }, 1)) + ' = ' + S.K;
+            var pos = sqTerms(function (i) { return S.c[i] > 0; }, 1), neg = sqTerms(function (i) { return S.c[i] < 0; }, -1);
+            if (!neg.length) return tp(pos) + ' = ' + S.K;
+            if (S.K !== 0) neg.push([S.K, '']);
+            return tp(pos) + ' = ' + tp(neg);
+        }
+        /* the trace in the plane (variable j) = k: equation text and its kind */
+        function traceOf(S, j, k) {
+            var o = [0, 1, 2].filter(function (i) { return i !== j; });
+            var K2 = S.K - S.c[j] * k * k + (S.lin === j ? S.L * k : 0);
+            var terms = [];
+            o.forEach(function (i) {
+                if (S.c[i] !== 0) terms.push([S.c[i], AX[i] + '^2']);
+                if (S.lin === i) terms.push([-S.L, AX[i]]);
+            });
+            var kind;
+            if (S.lin === o[0] || S.lin === o[1]) kind = 'parabola';
+            else {
+                var a = S.c[o[0]], b = S.c[o[1]];
+                if (a * b > 0) kind = K2 * a > 0 ? 'ellipse' : (K2 === 0 ? 'point' : 'empty');
+                else kind = K2 !== 0 ? 'hyperbola' : 'lines';
+            }
+            return { tex: tp(terms) + ' = ' + K2, kind: kind, o: o };
+        }
+        function stageQuadrics() {
+            var qs = [];
+            var TYPES = ['ellipsoid', 'hyp1', 'hyp2', 'cone', 'ellpar', 'hyppar'];
+
+            /* --- 1. name the surface --- */
+            (function () {
+                var type = pick(TYPES), S = makeQuadric(type, ri(0, 2)), moved = Math.random() < 0.5;
+                var others = shuffle(TYPES.filter(function (t) { return t !== type; })).slice(0, 3);
+                var why = {
+                    ellipsoid: 'All three squares are positive and the constant is positive: an ellipsoid, a closed egg-shaped surface.',
+                    hyp1: 'Three squares, exactly one with a minus sign (when the constant is on the right and positive): a hyperboloid of one sheet. It is one connected tube around the ' + M(AX[S.ax]) + '-axis.',
+                    hyp2: 'Three squares, exactly two with minus signs (constant on the right and positive): a hyperboloid of two sheets, two separate bowls along the ' + M(AX[S.ax]) + '-axis.',
+                    cone: 'Three squares with mixed signs and a constant of ' + M(0) + ': a cone around the ' + M(AX[S.ax]) + '-axis, with its tip at the origin.',
+                    ellpar: 'One variable appears only to the first power and the two squares have the same sign: an elliptic paraboloid, a bowl along the ' + M(AX[S.ax]) + '-axis.',
+                    hyppar: 'One variable appears only to the first power and the two squares have opposite signs: a hyperbolic paraboloid, the saddle.'
+                }[type];
+                qs.push({
+                    prompt: 'What surface is ' + M(quadTex(S, moved)) + '?',
+                    type: 'choice',
+                    choices: mc([type].concat(others).map(function (t) { return { html: QNAMES[t], correct: t === type, key: t }; })),
+                    meta: { kind: 'quad-name', c: S.c, lin: S.lin, L: S.L, K: S.K },
+                    explain: function () {
+                        return (moved && S.lin < 0 ? '<p>First move every square to one side: ' + M(quadTex(S, false)) + '.</p>' : '') +
+                            '<p>' + why + '</p>' +
+                            '<p class="why">Sort by two questions: is any variable <em>not</em> squared (paraboloids)? If all are squared, count the minus signs and look at the constant.</p>';
+                    }
+                });
+            })();
+
+            /* --- 2. its axis --- */
+            (function () {
+                var type = pick(['hyp1', 'hyp2', 'cone', 'ellpar']), ax = ri(0, 2), S = makeQuadric(type, ax);
+                qs.push({
+                    prompt: 'The surface ' + M(quadTex(S, Math.random() < 0.5)) + ' is ' + QNAMES[type] + '. Which coordinate axis is its axis of symmetry?',
+                    type: 'choice',
+                    choices: [0, 1, 2].map(function (i) { return { html: 'the ' + M(AX[i]) + '-axis', correct: i === ax, key: AX[i] }; }),
+                    meta: { kind: 'quad-axis', c: S.c, lin: S.lin, L: S.L, K: S.K },
+                    explain: function () {
+                        return '<p>' + (type === 'ellpar' ? 'The variable that is not squared, ' + M(AX[ax]) + ', names the axis: the bowl opens along it.'
+                            : 'The variable whose sign is different from the other two, ' + M(AX[ax]) + ', names the axis.') + '</p>' +
+                            '<p class="why">Check with a trace: setting ' + M(AX[ax]) + ' equal to a constant gives ellipses (or circles) centered on the ' + M(AX[ax]) + '-axis.</p>';
+                    }
+                });
+            })();
+
+            /* --- 3. a trace --- */
+            (function () {
+                var S, j, k, tr;
+                do { S = makeQuadric(pick(TYPES), ri(0, 2)); j = ri(0, 2); k = nz(-3, 3); tr = traceOf(S, j, k); }
+                while (['ellipse', 'hyperbola', 'parabola'].indexOf(tr.kind) < 0);
+                var names = { ellipse: 'an ellipse (or a circle)', hyperbola: 'a hyperbola', parabola: 'a parabola', lines: 'a pair of crossing lines' };
+                qs.push({
+                    prompt: 'What is the trace of ' + M(quadTex(S, false)) + ' in the plane ' + M(AX[j] + ' = ' + k) + '?',
+                    type: 'choice',
+                    choices: mc(['ellipse', 'hyperbola', 'parabola', 'lines'].map(function (t) { return { html: names[t], correct: t === tr.kind, key: t }; })),
+                    meta: { kind: 'quad-trace', c: S.c, lin: S.lin, L: S.L, K: S.K, j: j, k: k },
+                    explain: function () {
+                        return '<p>Substitute ' + M(AX[j] + ' = ' + k) + ':</p>' + MD(tr.tex) +
+                            '<p>' + (tr.kind === 'parabola' ? 'One variable is squared and the other is not, so it is a parabola.'
+                                : tr.kind === 'ellipse' ? 'Both squares have the same sign as the constant, so it is an ellipse' + (S.c[tr.o[0]] === S.c[tr.o[1]] ? ' (here a circle, since the coefficients match).' : '.')
+                                    : 'The squares have opposite signs and the constant is not ' + M(0) + ', so it is a hyperbola.') + '</p>' +
+                            '<p class="why">A trace is just the curve you get by slicing with a plane. Traces are how you sketch these surfaces by hand.</p>';
+                    }
+                });
+            })();
+
+            /* --- 4. cylinders: a missing variable --- */
+            (function () {
+                var m = ri(0, 2), o = [0, 1, 2].filter(function (i) { return i !== m; });
+                var kind = pick(['ell', 'hyp', 'par']), S = { c: [0, 0, 0], lin: -1, L: 0, K: 0 };
+                if (kind === 'ell') { S.c[o[0]] = pick([1, 4, 9]); S.c[o[1]] = pick([1, 4, 9]); S.K = pick([4, 9, 16, 36]); }
+                if (kind === 'hyp') { var f = shuffle([1, -1]); S.c[o[0]] = f[0] * pick([1, 4, 9]); S.c[o[1]] = f[1] * pick([1, 4, 9]); S.K = pick([1, 4, 9, 36]); }
+                if (kind === 'par') { var pr = shuffle(o); S.lin = pr[0]; S.L = pick([1, 2]); S.c[pr[1]] = pick([1, 2, 3, -1]); }
+                var circ = kind === 'ell' && S.c[o[0]] === S.c[o[1]];
+                var nm = { ell: circ ? 'a circular cylinder' : 'an elliptic cylinder', hyp: 'a hyperbolic cylinder', par: 'a parabolic cylinder' };
+                var curve = { ell: circ ? 'a circle' : 'an ellipse', hyp: 'a hyperbola', par: 'a parabola' };
+                var wrongAx = pick(o), other = pick(['ell', 'hyp', 'par'].filter(function (t) { return t !== kind; }));
+                var otherNm = { ell: 'an elliptic cylinder', hyp: 'a hyperbolic cylinder', par: 'a parabolic cylinder' }[other];
+                qs.push({
+                    prompt: 'In three-space, what surface is ' + M(quadTex(S, false)) + '?',
+                    type: 'choice',
+                    choices: mc([
+                        { html: nm[kind] + ' along the ' + M(AX[m]) + '-axis', correct: true, key: 'right', sk: kind, ax: m },
+                        { html: nm[kind] + ' along the ' + M(AX[wrongAx]) + '-axis', correct: false, key: 'wrongaxis', sk: kind, ax: wrongAx },
+                        { html: 'just ' + curve[kind] + ' in the ' + M(AX[o[0]] + AX[o[1]]) + '-plane', correct: false, key: 'curve', sk: 'curve', ax: -1 },
+                        { html: otherNm + ' along the ' + M(AX[m]) + '-axis', correct: false, key: 'otherkind', sk: other, ax: m }
+                    ]),
+                    meta: { kind: 'quad-cyl', c: S.c, lin: S.lin, L: S.L, K: S.K },
+                    explain: function () {
+                        return '<p>' + M(AX[m]) + ' does not appear, so it is free. In the ' + M(AX[o[0]] + AX[o[1]]) + '-plane the equation is ' + curve[kind] +
+                            ', and that curve is copied at every value of ' + M(AX[m]) + ': ' + nm[kind] + ' running along the ' + M(AX[m]) + '-axis.</p>' +
+                            '<p class="why">In the plane, this equation would be a curve. In three-space, a missing variable turns it into a surface.</p>';
+                    }
+                });
+            })();
+
+            /* --- 5. which surface has these traces? --- */
+            (function () {
+                var type = pick(TYPES);
+                var desc = {
+                    ellipsoid: 'Every trace parallel to a coordinate plane is an ellipse, a single point, or nothing at all.',
+                    hyp1: 'Horizontal traces ' + M('z = k') + ' are ellipses for <em>every</em> ' + M('k') + '. Vertical traces ' + M('x = k') + ' and ' + M('y = k') + ' are mostly hyperbolas.',
+                    hyp2: 'Horizontal traces ' + M('z = k') + ' are ellipses when ' + M('|k|') + ' is large enough and empty in between. Vertical traces are hyperbolas.',
+                    cone: 'Horizontal traces ' + M('z = k') + ' are ellipses that shrink to a single point at ' + M('z = 0') + '. The vertical traces ' + M('x = 0') + ' and ' + M('y = 0') + ' are pairs of crossing lines.',
+                    ellpar: 'Horizontal traces ' + M('z = k') + ' are ellipses for ' + M('k > 0') + ' and empty for ' + M('k < 0') + '. Vertical traces are parabolas, all opening upward.',
+                    hyppar: 'Horizontal traces ' + M('z = k') + ' are hyperbolas. The vertical traces ' + M('x = k') + ' are parabolas opening one way and the traces ' + M('y = k') + ' open the other way.'
+                }[type];
+                var others = shuffle(TYPES.filter(function (t) { return t !== type; })).slice(0, 3);
+                var shape = {
+                    ellipsoid: 'a closed, egg-shaped surface', hyp1: 'one connected tube that narrows at the waist', hyp2: 'two separate bowls with a gap between them',
+                    cone: 'two cones meeting at a point', ellpar: 'a single bowl', hyppar: 'a saddle'
+                }[type];
+                qs.push({
+                    prompt: 'A quadric surface has these traces. ' + desc + ' Which surface is it?',
+                    type: 'choice',
+                    choices: mc([type].concat(others).map(function (t) { return { html: QNAMES[t], correct: t === type, key: t }; })),
+                    meta: { kind: 'concept', want: type },
+                    explain: function () {
+                        return '<p>Those traces stack up into ' + shape + ': ' + QNAMES[type] + '.</p>' +
+                            '<p class="why">Picture the horizontal slices stacked like a pile of contour lines, then use the vertical traces to see how they connect.</p>';
+                    }
+                });
+            })();
+
+            /* --- 6. the vertex of a paraboloid --- */
+            (function () {
+                var h = nz(-4, 4), k = nz(-4, 4), m = ri(-6, 6), a = pick([1, 2, 3]), s = pick([1, -1]);
+                var C = s * (h * h + a * k * k) + m;
+                var eq = 'z = ' + tp([[s, 'x^2'], [s * a, 'y^2'], [-2 * s * h, 'x'], [-2 * s * a * k, 'y'], [C, '']]);
+                qs.push({
+                    prompt: 'Find the vertex of the paraboloid ' + M(eq) + ' (its ' + (s > 0 ? 'lowest' : 'highest') + ' point).',
+                    type: 'num', labels: [M('x'), M('y'), M('z')], answer: [h, k, m], show: [M(h), M(k), M(m)],
+                    meta: { kind: 'quad-vertex', f: s + '*x**2+(' + s * a + ')*y**2+(' + (-2 * s * h) + ')*x+(' + (-2 * s * a * k) + ')*y+(' + C + ')' },
+                    explain: function () {
+                        return '<p>Complete the square in ' + M('x') + ' and in ' + M('y') + ':</p>' +
+                            MD('z = ' + (s < 0 ? '-' : '') + sq('x', h) + ' ' + (s < 0 ? '-' : '+') + ' ' + (a === 1 ? '' : a) + sq('y', k) + (m === 0 ? '' : (m > 0 ? ' + ' : ' - ') + Math.abs(m))) +
+                            '<p>The squares are ' + M(0) + ' at ' + M('x = ' + h) + ', ' + M('y = ' + k) + ', so the vertex is ' + M(pt(h, k, m)) + '.</p>' +
+                            '<p class="why">Same move as finding a sphere\'s center. The leading sign tells you the bowl opens ' + (s > 0 ? 'up (a lowest point)' : 'down (a highest point)') + '.</p>';
+                    }
+                });
+            })();
+
+            return qs;
+        }
+
+        /* =======================================================
+           Stage 7, Section 12.1: motion
            ======================================================= */
         function stageMotion() {
             var qs = [];
@@ -1584,7 +1784,7 @@
         }
 
         /* =======================================================
-           Stage 7, Sections 12.2-12.3: arc length, T and N
+           Stage 8, Sections 12.2-12.3: arc length, T and N
            ======================================================= */
         function stageHelix() {
             var qs = [];
@@ -1725,6 +1925,7 @@
             { id: 'dot', name: 'Shadow Casting', sub: 'Angles, orthogonality, and projections', item: 'Section 11.3', build: stageDot },
             { id: 'cross', name: 'Cross Roads', sub: 'Cross products, areas, and volumes', item: 'Section 11.4', build: stageCross },
             { id: 'lines', name: 'Plane Crossing', sub: 'Planes, distances, and how lines meet', item: 'Section 11.5', build: stageLines },
+            { id: 'quadrics', name: 'Surface Safari', sub: 'Naming quadrics, traces, and cylinders', item: 'Section 11.6', build: stageQuadrics },
             { id: 'motion', name: 'Launch Pad', sub: 'Velocity, position, and the highest point', item: 'Section 12.1', build: stageMotion },
             { id: 'helix', name: 'Spiral Staircase', sub: 'Arc length, T, and N', item: 'Sections 12.2–12.3', build: stageHelix }
         ];
@@ -2013,7 +2214,7 @@
             el('r-score').textContent = G.score;
 
             var r = G.results[G.stage.id];
-            el('r-title').textContent = doneAll ? 'All seven stages complete' : G.stage.name + ' complete';
+            el('r-title').textContent = doneAll ? 'All eight stages complete' : G.stage.name + ' complete';
             el('r-line').innerHTML = 'You got <strong>' + r.correct + ' of ' + r.total + '</strong> in ' +
                 G.stage.name + '. Best streak so far: <strong>' + G.best + '</strong>.' +
                 (doneAll ? ' You have now cleared every stage.' : '');

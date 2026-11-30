@@ -154,7 +154,7 @@ More sections are on the way.
   <a href="test-1-review-game.html" class="resource-card">
     <div class="resource-meta" style="color: var(--color-accent-green);">Play on Your Own</div>
     <h4>Test 1 Review Game — §§11.1–12.3</h4>
-    <p class="resource-desc">Seven stages, 35 questions, and a fresh problem set every run. Spheres, vectors, dot and cross products, lines and planes, motion, and arc length with T and N, each with the reasoning, not just the answer.</p>
+    <p class="resource-desc">Eight stages, 41 questions, and a fresh problem set every run. Spheres, vectors, dot and cross products, lines and planes, quadric surfaces, motion, and arc length with T and N, each with the reasoning, not just the answer.</p>
   </a>
   <a href="test-3-review-game.html" class="resource-card">
     <div class="resource-meta" style="color: var(--color-accent-green);">Play on Your Own</div>
@@ -165,15 +165,5 @@ More sections are on the way.
     <div class="resource-meta" style="color: var(--color-accent-green);">Play on Your Own</div>
     <h4>Test 2 Review Game — §§13.2–13.8</h4>
     <p class="resource-desc">Seven stages, 33 questions, and a fresh problem set every run. Limits, partial derivatives, the chain rule, gradients, tangent planes, critical points, and Lagrange multipliers, each with the reasoning, not just the answer.</p>
-  </a>
-  <a href="../review-game/host.html" class="resource-card">
-    <div class="resource-meta" style="color: var(--color-accent-green);">Live Game (Host)</div>
-    <h4>Test 1 Live Game — §§11.1–12.3</h4>
-    <p class="resource-desc">Start a live, Kahoot-style review game for the class — students join on their own devices. Pick the combined Test 1 set or drill a single section.</p>
-  </a>
-  <a href="../review-game/student.html" class="resource-card">
-    <div class="resource-meta" style="color: var(--color-accent-blue);">Join a Game</div>
-    <h4>Student Join Page</h4>
-    <p class="resource-desc">Enter the game code your instructor puts on the screen.</p>
   </a>
 </div>
