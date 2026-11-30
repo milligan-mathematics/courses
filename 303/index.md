@@ -7,6 +7,28 @@ nav_order: 303
 
 # MATH 303: Multivariable Calculus
 
+## Final Exam Review Games
+
+Getting ready for the final? Start here. Each game builds a fresh set of problems every time you play, and every answer comes with the reasoning, so you can come back as often as you like.
+
+<div class="resource-grid">
+  <a href="test-1-review-game.html" class="resource-card">
+    <div class="resource-meta" style="color: var(--color-accent-green);">Test 1 material &middot; §§11.1–12.3</div>
+    <h4>Test 1 Review Game</h4>
+    <p class="resource-desc">Eight stages, 41 questions. Spheres, vectors, dot and cross products, lines and planes, quadric surfaces, motion, and arc length with T and N.</p>
+  </a>
+  <a href="test-2-review-game.html" class="resource-card">
+    <div class="resource-meta" style="color: var(--color-accent-green);">Test 2 material &middot; §§13.2–13.8</div>
+    <h4>Test 2 Review Game</h4>
+    <p class="resource-desc">Seven stages, 33 questions. Limits, partial derivatives, the chain rule, gradients, tangent planes, critical points, and Lagrange multipliers.</p>
+  </a>
+  <a href="test-3-review-game.html" class="resource-card">
+    <div class="resource-meta" style="color: var(--color-accent-green);">Test 3 material &middot; §§14.1, 14.3–15.2</div>
+    <h4>Test 3 Review Game</h4>
+    <p class="resource-desc">Seven stages, 34 questions. Reversing the order, polar, triple, cylindrical and spherical integrals, change of variables, conservative fields, and line integrals.</p>
+  </a>
+</div>
+
 ## GeoGebra Interactives
 
 <div class="resource-grid">
@@ -147,23 +169,3 @@ nav_order: 303
 </div>
 
 More sections are on the way.
-
-## Review Games
-
-<div class="resource-grid">
-  <a href="test-1-review-game.html" class="resource-card">
-    <div class="resource-meta" style="color: var(--color-accent-green);">Play on Your Own</div>
-    <h4>Test 1 Review Game — §§11.1–12.3</h4>
-    <p class="resource-desc">Eight stages, 41 questions, and a fresh problem set every run. Spheres, vectors, dot and cross products, lines and planes, quadric surfaces, motion, and arc length with T and N, each with the reasoning, not just the answer.</p>
-  </a>
-  <a href="test-3-review-game.html" class="resource-card">
-    <div class="resource-meta" style="color: var(--color-accent-green);">Play on Your Own</div>
-    <h4>Test 3 Review Game — §§14.1, 14.3–15.2</h4>
-    <p class="resource-desc">Seven stages, 34 questions, and a fresh problem set every run. Reversing the order, polar, triple, cylindrical and spherical integrals, change of variables, conservative fields, and line integrals, each with the reasoning, not just the answer.</p>
-  </a>
-  <a href="test-2-review-game.html" class="resource-card">
-    <div class="resource-meta" style="color: var(--color-accent-green);">Play on Your Own</div>
-    <h4>Test 2 Review Game — §§13.2–13.8</h4>
-    <p class="resource-desc">Seven stages, 33 questions, and a fresh problem set every run. Limits, partial derivatives, the chain rule, gradients, tangent planes, critical points, and Lagrange multipliers, each with the reasoning, not just the answer.</p>
-  </a>
-</div>
