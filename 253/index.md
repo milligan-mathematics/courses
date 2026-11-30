@@ -4,6 +4,10 @@ title: "MATH 253: Fundamental Concepts II"
 parent: Home
 nav_order: 253
 activities:
+  - title: "Praxis 5003 Challenge Problems"
+    url: "praxis-5003-challenge.html"
+    type: "Final Review"
+    description: "Sixty-four problems harder than a typical Praxis 5003 question, two or three for every diagnostic topic, made for working through together. Each has a nudge, the answer, and a solution that names the traps. Pick your topics and show them full screen, one problem at a time."
   - title: "Test 3 Review Games"
     url: "test-3-review-games.html"
     type: "Ch. 10, 11 & 12 Review"

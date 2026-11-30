@@ -1,0 +1,121 @@
+/* Praxis 5003 challenge problems (MATH 253 final review). Loaded after praxis-diagnostic-5003.css, whose .pxd styles
+   (buttons, chips, choices, figures) it reuses. Source: workshop courses/253/praxis-5003-challenge. */
+.pxc .pxc-how { font-size: .97rem; }
+.pxc .nw { white-space: nowrap; }
+.pxc .pxc-how .chip { margin: 0 .1rem; }
+.pxc .chip.pxc-hard { background: #fff3e9; color: #96400f; border-color: #f6cfb3; }
+.pxc .chip.pxc-stretch { background: #eaf6ee; color: #0b6b43; border-color: #bfe3cd; }
+
+/* filter bar */
+.pxc .pxc-bar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--pxd-line);
+  padding: .6rem 0; margin: 1rem 0 .4rem; display: flex; flex-direction: column; gap: .45rem; }
+.pxc .pxc-chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.pxc .pxc-lab { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--pxd-mute); min-width: 3.4rem; }
+.pxc .pxc-f { font: inherit; font-size: .9rem; padding: .3rem .7rem; border-radius: 999px; border: 1.5px solid var(--pxd-line); background: #fff;
+  color: var(--pxd-ink); cursor: pointer; }
+.pxc .pxc-f:hover { border-color: #f3b28c; background: var(--pxd-warm); }
+.pxc .pxc-f.on { background: var(--pxd-strong); border-color: var(--pxd-strong); color: #fff; }
+.pxc .pxc-f .n { font-size: .78rem; opacity: .75; margin-left: .15rem; }
+.pxc .pxc-f:focus-visible, .pxc .choice:focus-visible { outline: 3px solid var(--pxd-blue); outline-offset: 2px; }
+
+/* sections and cards */
+.pxc .pxc-pct { font-size: .9rem; font-weight: 400; }
+.pxc h3.pxc-topic { font-size: 1.12rem; margin: 1.5rem 0 .6rem; }
+.pxc .pxc-tid { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--pxd-strong); background: var(--pxd-warm);
+  border: 1px solid #f7d9c4; border-radius: 6px; padding: .05rem .4rem; margin-right: .3rem; vertical-align: 2px; }
+.pxc .pxc-card { margin: 0 0 1.1rem; scroll-margin-top: 7.5rem; }
+.pxc .pxc-id { font-weight: 700; font-size: .9rem; margin-right: .2rem; }
+.pxc .qmeta .pxc-go { margin-left: auto; }
+.pxc .stem ul.plain { list-style: none; padding-left: 0; margin: .5rem 0; }
+.pxc .stem ul.plain li { margin: .45rem 0; }
+.pxc .stem table.q-table { border-collapse: collapse; margin: .5rem 0; }
+.pxc .stem table.q-table { display: inline-table; vertical-align: middle; }
+.pxc .stem .MathJax_Display, .pxc .stem mjx-container[display="true"] { margin: .6rem 0 !important; }
+.pxc .choice { cursor: pointer; }
+.pxc .choice.picked { border-color: var(--pxd-strong); background: var(--pxd-warm); }
+.pxc .choice.picked .ltr { background: var(--pxd-strong); border-color: var(--pxd-strong); color: #fff; }
+.pxc .choice.right { border-color: var(--pxd-green); background: #edf8f2; }
+.pxc .choice.right .ltr { background: var(--pxd-green); border-color: var(--pxd-green); color: #fff; }
+.pxc .choice.wrong { border-color: #c2412d; background: #fdf0ee; }
+.pxc .choice.wrong .ltr { background: #c2412d; border-color: #c2412d; color: #fff; }
+.pxc .pxc-num { margin: .5rem 0; color: var(--pxd-mute); }
+.pxc .pxc-box { display: inline-block; width: 9rem; height: 2.2rem; border: 2px dashed #b9bcc4; border-radius: 6px; vertical-align: middle; }
+.pxc .pxc-reveal { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
+.pxc .pxc-reveal .btn.on { background: var(--pxd-warm); }
+.pxc .pxc-hint, .pxc .pxc-ans, .pxc .pxc-sol { border-radius: 10px; padding: .7rem 1rem; margin-top: .7rem; font-size: .98rem; }
+.pxc .pxc-hint { background: #f2f9fd; border: 1px solid #cbe7f6; }
+.pxc .pxc-ans { background: #edf8f2; border: 1px solid #a9dcc3; }
+.pxc .pxc-sol { background: var(--pxd-soft); border: 1px solid var(--pxd-line); }
+.pxc .pxc-discuss { margin-top: .6rem; padding-top: .55rem; border-top: 1px dashed #c9ccd3; }
+.pxc .pxc-foot { margin-top: 2rem; }
+.pxc [hidden] { display: none !important; }
+
+/* topic picker */
+.pxc .pxc-sp { flex: 1 1 auto; }
+.pxc .pxc-pickbtn { max-width: 100%; white-space: normal; text-align: left; }
+.pxc .pxc-pickbtn .caret { font-size: .75rem; margin-left: .2rem; }
+.pxc .pxc-picker { margin: .6rem 0 1.2rem; }
+.pxc .pxc-pickhead { font-size: .95rem; }
+.pxc .pxc-pickgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .7rem 1.1rem; margin: .4rem 0 .9rem; }
+.pxc fieldset { border: 1px solid var(--pxd-line); border-radius: 10px; padding: .45rem .8rem .6rem; margin: 0; min-width: 0; }
+.pxc legend { font-weight: 700; font-size: .95rem; padding: 0 .3rem; }
+.pxc .pxc-tp { display: flex; gap: .45rem; align-items: baseline; padding: .2rem 0; font-size: .93rem; cursor: pointer; line-height: 1.35; }
+.pxc .pxc-tp input { flex: 0 0 auto; transform: translateY(2px); }
+.pxc .pxc-tp .n { margin-left: auto; padding-left: .4rem; color: var(--pxd-mute); font-size: .8rem; }
+.pxc .pxc-mini { font: inherit; font-size: .75rem; font-weight: 600; border: 1px solid var(--pxd-line); background: #fff; color: var(--pxd-ink);
+  border-radius: 999px; padding: 0 .55rem; cursor: pointer; margin-left: .3rem; }
+.pxc .pxc-mini:hover { background: var(--pxd-warm); }
+
+/* full screen: one problem per screen, sized so it all fits (font size set by challenge-page.js; everything inside is in em) */
+html.pxc-noscroll, html.pxc-noscroll body { overflow: hidden; }
+.pxc-show:focus { outline: none; }
+.pxc-show { position: fixed; inset: 0; z-index: 10000; background: #fff; max-width: none; margin: 0; display: flex; flex-direction: column; font-size: 16px; }
+.pxc-show .pxc-stage { flex: 1 1 auto; min-height: 0; display: flex; padding: 3.5vh 4vw 2.5vh; }
+.pxc-show .pxc-slide { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; margin: 0; line-height: 1.38; }
+.pxc-show .pxc-slide.split { display: flex; gap: 2.2em; }
+.pxc-show .split .pxc-sq { flex: 1.12 1 0; min-width: 0; display: flex; flex-direction: column; }
+.pxc-show .split .pxc-sqin { margin: auto 0; }
+.pxc-show .split .pxc-sa { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.pxc-show .split .pxc-sain { margin: auto 0; }
+.pxc-show .pxc-slide.stack { display: flex; flex-direction: column; }
+.pxc-show .stack .pxc-sq { margin-top: auto; }
+.pxc-show .stack .pxc-sa { margin: .3em 0 auto; }
+.pxc-show .stem { font-size: 1em; margin: 0 0 .5em; }
+.pxc-show .stem .work { padding: .3em .7em; margin: .4em 0; border-left-width: .2em; }
+.pxc-show .stem table.q-table th, .pxc-show .stem table.q-table td { padding: .12em .55em; font-size: 1em; }
+.pxc-show .stem ul.plain { margin: .3em 0; }
+.pxc-show .stem ul.plain li { margin: .25em 0; }
+.pxc-show .pxd-fig { margin: .3em 0 0; }
+.pxc-show .pxd-fig svg.fig, .pxc-show .pxd-fig svg.geo { max-width: 100%; height: auto; }
+.pxc-show .choices { gap: .42em; margin: 0; }
+.pxc-show .grid2 .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pxc-show .grid4 .choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pxc-show .choice { grid-template-columns: 1.9em minmax(0, 1fr); gap: .55em; padding: .36em .6em; border-radius: .45em; }
+.pxc-show .choice .ltr { width: 1.75em; height: 1.75em; font-size: .85em; }
+.pxc-show .pxc-num { margin: .2em 0; }
+.pxc-show .pxc-num .pxc-box { width: 7em; height: 1.8em; }
+.pxc-show .pxc-hint, .pxc-show .pxc-ans { font-size: .9em; padding: .4em .7em; margin-top: .5em; border-radius: .4em; }
+.pxc-show .pxc-sol { position: absolute; inset: 0; z-index: 3; background: #fff; margin: 0; padding: 0; border: none; border-radius: 0; display: flex; flex-direction: column; }
+.pxc-show .pxc-solin { flex: 1 1 auto; min-height: 0; overflow: hidden; line-height: 1.42; background: var(--pxd-soft); border-radius: 12px; padding: .6em .9em; }
+.pxc-show .pxc-solans { margin: 0 0 .45em; }
+.pxc-show .pxc-solback { align-self: flex-start; margin-top: 10px; font-size: 15px; }
+.pxc-show .pxc-sbar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+  padding: 8px 2vw; border-top: 1px solid var(--pxd-line); background: #fafafb; font-size: 15px; }
+.pxc-show .pxc-sinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; color: var(--pxd-mute); }
+.pxc-show .pxc-sinfo b { color: var(--pxd-ink); }
+.pxc-show .pxc-sbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.pxc-show .pxc-sbtns .btn.on { background: var(--pxd-warm); }
+
+@media (max-width: 600px) {
+  .pxc .pxc-lab { min-width: 100%; }
+  .pxc .pxc-bar { position: static; }
+  .pxc-show .pxc-sbar { font-size: 13px; }
+}
+
+/* printing gives a clean problem set: no buttons, no answers */
+@media print {
+  .pxc .pxc-bar, .pxc .pxc-picker, .pxc .pxc-reveal, .pxc .pxc-hint, .pxc .pxc-ans, .pxc .pxc-sol, .pxc .pxc-go, .pxc .pxc-how { display: none !important; }
+  .pxc .pxc-card { break-inside: avoid; box-shadow: none; }
+  .pxc .choice.picked, .pxc .choice.right, .pxc .choice.wrong { background: #fff; border-color: var(--pxd-line); }
+  .pxc .choice .ltr { background: #fff !important; color: var(--pxd-ink) !important; border-color: #b9bcc4 !important; }
+}
