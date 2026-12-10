@@ -11,7 +11,7 @@ hide_from_home: true
 <article class="aif mathjax_ignore tex2jax_ignore">
 
 <header class="aif-head">
-  <p class="aif-eyebrow"><a href="{{ site.baseurl }}/resources/">Milligan Mathematics resource</a> &middot; October 2026</p>
+  <p class="aif-eyebrow"><a href="{{ site.baseurl }}/resources/">Milligan Mathematics resource</a> &middot; October 2026 &middot; updated December 2026</p>
   <h1>AI&rsquo;s Environmental Footprint, in Perspective</h1>
   <p class="aif-lede">Many thoughtful people hesitate to use AI because of what it costs the planet. That hesitation
   deserves real numbers. This report gathers the best current evidence on the electricity, water, and emissions behind AI
@@ -21,7 +21,7 @@ hide_from_home: true
 </header>
 
 <div class="aif-tiles" role="list">
-  <div class="aif-tile" role="listitem"><span class="v">&asymp;0.3&nbsp;Wh</span><span class="l">for a typical text prompt, about one second of a microwave<sup class="cite"><a href="#src-9">9</a>,<a href="#src-11">11</a></sup></span></div>
+  <div class="aif-tile" role="listitem"><span class="v">&asymp;0.3&nbsp;Wh</span><span class="l">for a typical chatbot query, about one second of a microwave<sup class="cite"><a href="#src-9">9</a>,<a href="#src-60">60</a></sup></span></div>
   <div class="aif-tile" role="listitem"><span class="v">1.5%</span><span class="l">of the world&rsquo;s electricity goes to data centers (all uses, not only AI)<sup class="cite"><a href="#src-2">2</a></sup></span></div>
   <div class="aif-tile" role="listitem"><span class="v">17%</span><span class="l">growth in data-center electricity in 2025; AI-focused centers grew 50%<sup class="cite"><a href="#src-2">2</a></sup></span></div>
   <div class="aif-tile" role="listitem"><span class="v">&asymp;0.5%</span><span class="l">of global CO&#8322; from burning fuel, about a fifth of aviation&rsquo;s share<sup class="cite"><a href="#src-1">1</a>,<a href="#src-36">36</a></sup></span></div>
@@ -30,9 +30,10 @@ hide_from_home: true
 <section class="aif-short" aria-labelledby="short">
   <h2 id="short">The short version</h2>
   <ol>
-    <li><strong>One person&rsquo;s chatbot use is small.</strong> A typical text prompt uses roughly 0.24&ndash;0.34 watt-hours,
-    about a second of a microwave or a few seconds of TV. Ten prompts a day for a year adds about one-hundredth of one percent to a
-    typical U.S. household&rsquo;s electricity.</li>
+    <li><strong>One person&rsquo;s chatbot use is small.</strong> A typical query uses roughly 0.24&ndash;0.33 watt-hours,
+    about a second of a microwave or 15 seconds of TV. The average is about nine times higher, because a small share of long,
+    demanding jobs pulls it up. Ten typical prompts a day for a year adds about one-hundredth of one percent to a typical U.S.
+    household&rsquo;s electricity; at the average, about a tenth of a percent.</li>
     <li><strong>The build-out is large, and it is fast.</strong> Data centers use about 1.5% of the world&rsquo;s electricity, a
     share projected to double to about 3% by 2030. In the U.S. it is about 4.7% today and could reach roughly 12% by 2030.
     Five tech companies now invest more each year than the whole world invests in oil and gas production.</li>
@@ -66,10 +67,13 @@ hide_from_home: true
 <h2 id="h-read"><span class="num">1</span>Why the numbers seem to disagree</h2>
 <p>Headlines about AI&rsquo;s footprint often seem to contradict each other: one says a question to a chatbot &ldquo;drinks a
 bottle of water,&rdquo; another says it uses five drops. Usually both are reporting real estimates that measure different
-things. Five distinctions explain most of the gap.</p>
+things. Six distinctions explain most of the gap.</p>
 <div class="aif-defs">
   <div class="aif-def"><h4>Per use vs. in total</h4><p>A single prompt is tiny; billions of prompts plus training plus
   everything else a data center does is not. Both statements can be true at once.</p></div>
+  <div class="aif-def"><h4>Typical vs. average</h4><p>A few long, demanding jobs (coding agents, research tasks, long
+  documents) pull the average far above the typical query. OpenAI&rsquo;s average query uses about nine times the energy of
+  its median one. The median describes a typical user; only the average adds up to a total.</p></div>
   <div class="aif-def"><h4>Measured vs. projected</h4><p>Today&rsquo;s figures are estimates from good data. Figures for 2030
   are scenarios, and they have swung widely as forecasters revise them.</p></div>
   <div class="aif-def"><h4>Water withdrawn vs. consumed</h4><p>Withdrawn water is borrowed and mostly returned. Consumed water
@@ -79,7 +83,8 @@ things. Five distinctions explain most of the gap.</p>
   (market-based). Counting the actual local grid instead (location-based) can make the same data center&rsquo;s emissions
   several times larger.</p></div>
   <div class="aif-def"><h4>Who did the measuring</h4><p>The best per-prompt numbers come from the companies themselves and are not
-  independently verified. Outside estimates rely on models of hardware and usage.</p></div>
+  independently verified. (OpenAI had an outside expert review its method, but not its data.) Outside estimates rely on models
+  of hardware and usage.</p></div>
 </div>
 </section>
 
@@ -157,23 +162,39 @@ data-center use grew 17%, and AI-focused data centers grew 50%.<sup class="cite"
 <!-- ============================================================ -->
 <section id="prompt" aria-labelledby="h-prompt">
 <h2 id="h-prompt"><span class="num">3</span>One prompt, compared with everyday life</h2>
-<p class="aif-kicker">In 2025 the major AI companies published per-prompt energy figures for the first time. They are much lower
-than the estimates many people remember.</p>
+<p class="aif-kicker">In 2025 the major AI companies published per-prompt energy figures for the first time, and in December
+2026 OpenAI published the most detailed measurement yet. The figures for a typical query are much lower than the estimates
+many people remember.</p>
 <ul>
   <li><strong>Google:</strong> the median Gemini text prompt uses <strong>0.24&nbsp;Wh</strong>, emits 0.03&nbsp;g CO&#8322;e and
   consumes 0.26&nbsp;mL of water (&ldquo;about five drops&rdquo;). Google says energy per prompt fell 33-fold in the
   previous year.<sup class="cite"><a href="#src-9">9</a>,<a href="#src-10">10</a></sup> The figure includes idle machines and
   cooling but not training. It uses market-based carbon accounting and has not been independently verified. Counting the local
   grid instead gives about 0.08&nbsp;g CO&#8322;e.</li>
-  <li><strong>OpenAI:</strong> the average ChatGPT query uses <strong>about 0.34&nbsp;Wh</strong>, according to Sam
-  Altman. He gave no methodology.<sup class="cite"><a href="#src-11">11</a></sup></li>
+  <li><strong>OpenAI:</strong> in a sample of ChatGPT and Codex queries from July 2026, the median query used
+  <strong>0.33&nbsp;Wh</strong> and the average <strong>2.9&nbsp;Wh</strong>. The count includes image and audio requests,
+  idle and spare machines, and cooling. On local U.S. grids, the median query emitted 0.15&nbsp;g CO&#8322;e and the average
+  1.5&nbsp;g. The data cover just over a quarter of OpenAI&rsquo;s serving capacity and leave out training, API traffic and
+  hardware manufacturing. An outside expert reviewed the method but not the data, so like Google&rsquo;s figures these have not
+  been independently verified.<sup class="cite"><a href="#src-59">59</a>,<a href="#src-60">60</a></sup> (An earlier one-line
+  figure from Sam Altman, 0.34&nbsp;Wh for the &ldquo;average&rdquo; query, came with no methodology.<sup class="cite"><a href="#src-11">11</a></sup>)</li>
   <li><strong>Independent estimate:</strong> Epoch AI&rsquo;s model gives roughly <strong>0.3&nbsp;Wh</strong> for a typical
   GPT-4o answer. Long inputs cost much more: about 2.5&nbsp;Wh for a 10,000-token input, and 40&nbsp;Wh for a
   100,000-token input (roughly a book chapter versus a whole book).<sup class="cite"><a href="#src-12">12</a></sup></li>
   <li><strong>The old &ldquo;10&times; a Google search&rdquo; figure</strong> (about 3&nbsp;Wh) came from a 2023 estimate that
-  assumed older hardware and long responses. The IEA now says <em>&ldquo;simple text queries now typically consume less
+  assumed older hardware and long responses. It is wrong for a typical query today, though it happens to match OpenAI&rsquo;s
+  measured average of 2.9&nbsp;Wh. The IEA now says <em>&ldquo;simple text queries now typically consume less
   electricity than running a television over the same period of time.&rdquo;</em><sup class="cite"><a href="#src-2">2</a></sup></li>
 </ul>
+
+<h3>Why the average is nine times the typical query</h3>
+<p>In OpenAI&rsquo;s data the average query (2.9&nbsp;Wh) uses more energy than the query at the 90th percentile
+(2.7&nbsp;Wh).<sup class="cite"><a href="#src-60">60</a></sup> That can only happen when a small share of queries is very
+large: long coding sessions, agents, and research jobs. A quick bound shows how lopsided it is. Half of all queries use at
+most 0.33&nbsp;Wh, and the next 40% at most 2.7&nbsp;Wh. Together, the bottom 90% can contribute at most
+0.5&nbsp;&times;&nbsp;0.33 + 0.4&nbsp;&times;&nbsp;2.7 &asymp; 1.25&nbsp;Wh to the 2.9&nbsp;Wh average. The top tenth of
+queries must supply the rest: <strong>at least 57% of all the electricity</strong>. For a typical user the median is the better
+guide. For totals, only the average works.</p>
 
 <figure class="aif-fig" data-chart="log" data-min="0.1" data-max="100000" data-ticks="0.1,1,10,100,1000,10000,100000" data-ticklabels="0.1,1,10,100,1k,10k,100k" data-unit="watt-hours" data-legend="ai:AI tasks|cmp:Everyday activities"
   data-scales='[{"key":"log","label":"Log scale","note":"Logarithmic scale: each gridline is ten times the one before. Bars show ranges between estimates."},{"key":"lin","label":"Linear scale","max":30000,"ticks":[0,10000,20000,30000],"labels":["0","10k","20k","30k"],"unit":"watt-hours","note":"Linear scale: distance is proportional to energy. Next to a home&rsquo;s daily use, almost everything else is a sliver near zero."},{"key":"zoom","label":"Linear, zoomed in","max":3000,"ticks":[0,1000,2000,3000],"labels":["0","1k","2k","3k"],"unit":"watt-hours","note":"Linear scale, zoomed to 3,000 Wh. Solid bars run to the low estimate and faint bars to the high one. A home&rsquo;s day runs off the scale."}]'>
@@ -182,8 +203,9 @@ than the estimates many people remember.</p>
     <thead><tr><th>Activity</th><th>Watt-hours</th><th>Basis</th></tr></thead>
     <tbody>
       <tr data-v="0.3" data-g="cmp"><td>A Google search (2009 figure)</td><td>&asymp;0.3 Wh</td><td>Google&rsquo;s 2009 estimate. Dated but often quoted.</td></tr>
-      <tr data-lo="0.24" data-hi="0.34" data-g="ai"><td>A typical AI text prompt</td><td>0.24&ndash;0.34 Wh</td><td>Google median (0.24) and OpenAI average (0.34), 2025</td></tr>
+      <tr data-lo="0.24" data-hi="0.33" data-g="ai"><td>A typical AI query</td><td>0.24&ndash;0.33 Wh</td><td>Medians: Google Gemini text prompt (0.24, 2025) and OpenAI ChatGPT and Codex query (0.33, measured July 2026)</td></tr>
       <tr data-lo="0.3" data-hi="2.9" data-g="ai"><td>One AI-generated image</td><td>&asymp;0.3&ndash;2.9 Wh</td><td>Stable Diffusion 3 (MIT Technology Review) to the average of models tested by Luccioni et al.</td></tr>
+      <tr data-v="2.9" data-g="ai"><td>The average ChatGPT or Codex query</td><td>&asymp;2.9 Wh</td><td>OpenAI&rsquo;s measured mean, July 2026, pulled up by a small share of long, demanding jobs</td></tr>
       <tr data-lo="2.5" data-hi="40" data-g="ai"><td>Question about a long document</td><td>&asymp;2.5&ndash;40 Wh</td><td>Epoch AI estimate for 10,000- to 100,000-token inputs</td></tr>
       <tr data-lo="3" data-hi="30" data-g="ai"><td>A &ldquo;reasoning&rdquo; model answer</td><td>&asymp;3&ndash;30 Wh (rough)</td><td>Hugging Face finds reasoning models use about 30&times; more energy on average (open models). Long prompts to the most intensive models exceed 29 Wh (Jegham et al.).</td></tr>
       <tr data-v="10" data-g="cmp"><td>An LED bulb for an hour</td><td>10 Wh</td><td>10-watt bulb</td></tr>
@@ -194,7 +216,7 @@ than the estimates many people remember.</p>
       <tr data-v="29600" data-g="cmp"><td>A typical U.S. home for a day</td><td>&asymp;29,600 Wh</td><td>EIA: 10,791 kWh per year</td></tr>
     </tbody>
   </table>
-  <p class="aif-fnote">Sources: Google<sup class="cite"><a href="#src-9">9</a></sup>, OpenAI<sup class="cite"><a href="#src-11">11</a></sup>,
+  <p class="aif-fnote">Sources: Google<sup class="cite"><a href="#src-9">9</a></sup>, OpenAI<sup class="cite"><a href="#src-60">60</a></sup>,
   Epoch AI<sup class="cite"><a href="#src-12">12</a></sup>, Luccioni et al.<sup class="cite"><a href="#src-14">14</a></sup>, MIT
   Technology Review<sup class="cite"><a href="#src-15">15</a></sup>, Hugging Face<sup class="cite"><a href="#src-16">16</a></sup>, IEA via
   Carbon Brief<sup class="cite"><a href="#src-19">19</a></sup>, EIA<sup class="cite"><a href="#src-20">20</a></sup>. AI figures for
@@ -202,17 +224,18 @@ than the estimates many people remember.</p>
 </figure>
 
 <h3>What one text prompt is roughly equal to</h3>
-<p>These comparisons use about 0.3&nbsp;Wh and 0.03&ndash;0.1&nbsp;g CO&#8322;e per prompt. The carbon range runs from
-Google&rsquo;s market-based figure to the same energy on an average grid.</p>
+<p>These comparisons use about 0.3&nbsp;Wh and 0.03&ndash;0.15&nbsp;g CO&#8322;e per prompt. The carbon range runs from
+Google&rsquo;s market-based figure to OpenAI&rsquo;s measured median on local U.S. grids.</p>
 <table class="aif-eq">
   <thead><tr><th>One text prompt &asymp;</th><th>How we got there</th></tr></thead>
   <tbody>
     <tr><td>About 1 second of a microwave</td><td>0.3&nbsp;Wh &divide; 1,000&nbsp;W &asymp; 1.1&nbsp;seconds</td></tr>
     <tr><td>About 2 minutes of an LED bulb</td><td>0.3&nbsp;Wh &divide; 10&nbsp;W &asymp; 1.8&nbsp;minutes</td></tr>
     <tr><td>About 14 seconds of streaming video</td><td>0.3 &divide; 77&nbsp;Wh per hour<sup class="cite"><a href="#src-19">19</a></sup></td></tr>
-    <tr><td>Driving a gasoline car 5 to 18 inches</td><td>0.03&ndash;0.12&nbsp;g &divide; 400&nbsp;g CO&#8322; per mile<sup class="cite"><a href="#src-21">21</a></sup></td></tr>
-    <tr><td>1/70,000 of a quarter-pound beef patty</td><td>Beef &asymp; 60&nbsp;kg CO&#8322;e per kg, so a 113&nbsp;g patty &asymp; 6.8&nbsp;kg<sup class="cite"><a href="#src-22">22</a></sup></td></tr>
-    <tr><td>10 prompts a day for a year &asymp; 0.01% of a U.S. home&rsquo;s electricity</td><td>10 &times; 0.3&nbsp;Wh &times; 365 &asymp; 1.1&nbsp;kWh, versus 10,791&nbsp;kWh<sup class="cite"><a href="#src-20">20</a></sup></td></tr>
+    <tr><td>Driving a gasoline car 5 inches to 2 feet</td><td>0.03&ndash;0.15&nbsp;g &divide; 400&nbsp;g CO&#8322; per mile<sup class="cite"><a href="#src-21">21</a></sup></td></tr>
+    <tr><td>Under 1/45,000 of a quarter-pound beef patty</td><td>Beef &asymp; 60&nbsp;kg CO&#8322;e per kg, so a 113&nbsp;g patty &asymp; 6.8&nbsp;kg, and 6.8&nbsp;kg &divide; 0.15&nbsp;g &asymp; 45,000<sup class="cite"><a href="#src-22">22</a></sup></td></tr>
+    <tr><td>10 prompts a day for a year &asymp; 0.01% of a U.S. home&rsquo;s electricity</td><td>10 &times; 0.3&nbsp;Wh &times; 365 &asymp; 1.1&nbsp;kWh, versus 10,791&nbsp;kWh<sup class="cite"><a href="#src-20">20</a></sup>. At the 2.9&nbsp;Wh average, about 10.6&nbsp;kWh, or 0.1%.</td></tr>
+    <tr><td>The <em>average</em> query: about 10 seconds of a microwave, or 20 feet of driving</td><td>2.9&nbsp;Wh &divide; 1,000&nbsp;W &asymp; 10&nbsp;seconds; 1.5&nbsp;g &divide; 400&nbsp;g per mile &asymp; 20&nbsp;feet<sup class="cite"><a href="#src-60">60</a></sup></td></tr>
   </tbody>
 </table>
 <p>Environmental scientist Hannah Ritchie of Our World in Data comes to a similar conclusion. For a typical person, text
@@ -221,16 +244,23 @@ challenge.<sup class="cite"><a href="#src-24">24</a></sup></p>
 
 <div class="aif-callout warm">
   <h4>If prompts are so small, what are the data centers for?</h4>
-  <p>ChatGPT users sent about 2.5&nbsp;billion prompts a day in mid-2025.<sup class="cite"><a href="#src-23">23</a></sup> At
-  0.34&nbsp;Wh each, that is about 310&nbsp;GWh a year, about what 29,000 U.S. homes use and less than a tenth of a percent of
-  global data-center electricity. The IEA runs the same arithmetic for 10&nbsp;billion queries a day at 1&nbsp;Wh each and gets
-  under 1% of data-center use. It concludes that <em>&ldquo;the bulk of planned capacity must be destined for other
-  workloads,&rdquo;</em> such as training, video and image generation, autonomous agents and enterprise systems. No
-  company has disclosed how its capacity is split among them.<sup class="cite"><a href="#src-2">2</a></sup></p>
+  <p>ChatGPT users sent about 2.5&nbsp;billion prompts a day in mid-2025.<sup class="cite"><a href="#src-23">23</a></sup> A
+  total calls for the average, not the typical query. At OpenAI&rsquo;s measured average of 2.9&nbsp;Wh, that is about
+  2.6&nbsp;TWh a year: about what 245,000 U.S. homes use, and about half a percent of global data-center
+  electricity.<sup class="cite"><a href="#src-60">60</a></sup> (Before December 2026 this page used Altman&rsquo;s 0.34&nbsp;Wh
+  here and got about an eighth of that.) The IEA runs the same arithmetic for 10&nbsp;billion queries a day at 1&nbsp;Wh each and
+  gets under 1% of data-center use; at 2.9&nbsp;Wh it would be about 2%. Either way, it concludes that <em>&ldquo;the bulk of
+  planned capacity must be destined for other workloads,&rdquo;</em> such as training, video and image generation, autonomous
+  agents and enterprise systems. No company has disclosed how its capacity is split among them.<sup class="cite"><a href="#src-2">2</a></sup>
+  OpenAI&rsquo;s study also stops short of totals.<sup class="cite"><a href="#src-60">60</a></sup></p>
   <p>Training is a one-time cost, but it keeps growing. Training GPT-3 in 2020 used about 1,287&nbsp;MWh, about what
   120 U.S. homes use in a year.<sup class="cite"><a href="#src-17">17</a></sup> Epoch AI estimates that a 2025 frontier
   model, Grok&nbsp;4, took about 310&nbsp;GWh, roughly 240 times as much. The power used by frontier training runs is
-  growing about 2.1&times; a year.<sup class="cite"><a href="#src-18">18</a></sup></p>
+  growing about 2.1&times; a year.<sup class="cite"><a href="#src-18">18</a></sup> OpenAI is the first to spread training
+  over queries. Pretraining one recent flagship model works out to about 2.43&nbsp;Wh per query served so far (as of October
+  2026), about seven times a typical query&rsquo;s own energy. The figure shrinks as the model keeps serving (34% a month so
+  far), and OpenAI advises against simply adding it to the per-query numbers. That model trained in a closed-loop data center
+  and used almost no water.<sup class="cite"><a href="#src-60">60</a></sup></p>
 </div>
 
 <div class="aif-callout" id="this-report">
@@ -244,7 +274,7 @@ challenge.<sup class="cite"><a href="#src-24">24</a></sup></p>
   rate for new input: Anthropic charges 5&ndash;10% of the input price for them, a rough sign of how much less work they
   take.<sup class="cite"><a href="#src-57">57</a></sup> The total also includes the laptop.</p>
   <p><strong>Best guess: about 1&nbsp;kWh</strong>, with a plausible range of 0.3 to 3&nbsp;kWh. That is roughly 3,000 typical
-  text prompts, 13 hours of streaming video, or 50 minutes of an average U.S. home&rsquo;s electricity. On the average
+  queries (or about 350 average ones), 13 hours of streaming video, or 50 minutes of an average U.S. home&rsquo;s electricity. On the average
   U.S. grid, about 0.81&nbsp;lb of CO&#8322; per kWh<sup class="cite"><a href="#src-58">58</a></sup>, it comes to about
   370&nbsp;g of CO&#8322;, about the same as driving a gasoline car one mile.</p>
   <details class="aif-tv">
@@ -266,6 +296,10 @@ challenge.<sup class="cite"><a href="#src-24">24</a></sup></p>
     GPT-4o (about 0.3&nbsp;Wh per 500-token answer, 2.5&nbsp;Wh per 10,000-token input). Claude models may be larger or
     smaller and run on different hardware, which is why the range is wide. The figures cover the report&rsquo;s first
     version; later revisions add a little.</p>
+    <p class="small mute">The largest line, cached context, is also the least certain. OpenAI&rsquo;s December 2026 study
+    found that uncached input and generated tokens explain 86% of the variation in measured chip energy, and it assigns
+    energy to those tokens only.<sup class="cite"><a href="#src-60">60</a></sup> If cached reads cost little, this estimate
+    runs high. Dropping that line entirely gives about 0.5&nbsp;kWh, still inside the range.</p>
   </details>
 </div>
 </section>
@@ -286,9 +320,18 @@ power plants that supply their electricity. Which of these an estimate counts ex
   Ren&rsquo;s group calls that comparison apples to oranges.<sup class="cite"><a href="#src-9">9</a>,<a href="#src-26">26</a></sup></li>
   <li><strong>Mistral&rsquo;s</strong> full life-cycle analysis, which includes hardware manufacturing and electricity, gives
   45&nbsp;mL per 400-token response.<sup class="cite"><a href="#src-13">13</a></sup></li>
+  <li><strong>OpenAI</strong> (December 2026) is the first company to report both kinds. Its on-site cooling water is tiny:
+  a median of 0.002&nbsp;mL and an average of 0.97&nbsp;mL per query, because the median query runs in a data center that does
+  not evaporate water. Power-plant water at its U.S. sites is larger: a median of 0.91&nbsp;mL and an average of 11&nbsp;mL,
+  or 5.7&nbsp;mL if evaporation from hydroelectric reservoirs is not counted.<sup class="cite"><a href="#src-60">60</a></sup>
+  OpenAI&rsquo;s headline comparisons (&ldquo;a sesame seed&rdquo; per query, 250,000 queries per bottle) use only the
+  on-site number, the same narrow measure Ren&rsquo;s group objected to in Google&rsquo;s figure.<sup class="cite"><a href="#src-59">59</a></sup></li>
 </ul>
-<p>So a 500&nbsp;mL bottle corresponds to somewhere between about a dozen and nearly 2,000 prompts, depending on what is counted.
-For scale, the water footprint of a single quarter-pound beef patty is roughly 1,700&nbsp;liters, most of it rain falling on
+<p>Counting both kinds of water, OpenAI&rsquo;s average query uses about 7&ndash;12&nbsp;mL, or roughly 40&ndash;75 queries
+per bottle. That is close to Ren&rsquo;s group&rsquo;s estimate of about 17&nbsp;mL per response under U.S.-average
+conditions.<sup class="cite"><a href="#src-25">25</a>,<a href="#src-60">60</a></sup> A typical query, at about 1&nbsp;mL, comes
+to several hundred per bottle. So a 500&nbsp;mL bottle corresponds to anywhere from about a dozen prompts to hundreds of thousands,
+depending on what is counted and whether you mean a typical or an average query. For scale, the water footprint of a single quarter-pound beef patty is roughly 1,700&nbsp;liters, most of it rain falling on
 grazing land and feed crops.<sup class="cite"><a href="#src-33">33</a></sup></p>
 
 <figure class="aif-fig" data-chart="bar" data-max="1000" data-ticks="0,250,500,750,1000" data-unit="billion gal / yr" data-legend="ai:Data centers|cmp:Other U.S. water uses">
@@ -324,7 +367,9 @@ annually&rdquo;</em> in the Southwest.<sup class="cite"><a href="#src-27">27</a>
   Uruguay will use air cooling.<sup class="cite"><a href="#src-27">27</a></sup> Microsoft says its new designs use no
   water for cooling, about 125&nbsp;million liters a year less per data center, at the cost of somewhat more
   electricity.<sup class="cite"><a href="#src-28">28</a></sup> That trades on-site water for power-plant water and
-  emissions.</p>
+  emissions. OpenAI says every data center it owns will have its own water plan, that it will publicly report the water it
+  actually uses, and that some campuses, such as one in Milam County, Texas, aim to replenish more water than they consume.
+  These are commitments, not yet results.<sup class="cite"><a href="#src-59">59</a></sup></p>
 </div>
 </section>
 
@@ -364,7 +409,9 @@ less than 1.5% of energy-sector emissions.<sup class="cite"><a href="#src-1">1</
   80.9&nbsp;million tonnes.<sup class="cite"><a href="#src-39">39</a></sup></li>
   <li><strong>Accounting choices matter.</strong> A 2024 <em>Guardian</em> analysis recalculated Google, Microsoft, Meta and
   Apple&rsquo;s in-house data-center emissions using the local grid instead of purchased certificates. Over 2020&ndash;22 the
-  results came out about 7.6 times higher than reported.<sup class="cite"><a href="#src-40">40</a></sup></li>
+  results came out about 7.6 times higher than reported.<sup class="cite"><a href="#src-40">40</a></sup> OpenAI&rsquo;s 2026
+  study found a similar gap: at the Google-run data centers it uses, counting Google&rsquo;s clean-energy purchases cuts
+  emissions by 89%, so the local-grid figure is about nine times the market-based one.<sup class="cite"><a href="#src-60">60</a></sup></li>
   <li><strong>New gas is being built.</strong> The IEA expects renewables to supply over a third of data-center electricity by
   2030, but gas-fired generation for data centers also doubles. More than 100&nbsp;GW of gas capacity is planned specifically to
   power data centers on site.<sup class="cite"><a href="#src-2">2</a></sup> U.S. gas capacity in development rose 50% in the
@@ -420,6 +467,9 @@ cost that national carbon totals leave out.</p>
   <li><strong>Contracts matter.</strong> Harvard&rsquo;s Electricity Law Initiative reviewed about 50 regulatory proceedings.
   It found that confidential special contracts between utilities and tech companies can shift costs to ordinary
   customers.<sup class="cite"><a href="#src-54">54</a></sup></li>
+  <li><strong>Some companies now promise to cover the cost.</strong> OpenAI says its newest campus pays the full cost of grid
+  upgrades and electric service so that ratepayers do not. It also says the site will cut its load when the grid is stressed
+  and uses closed-loop cooling. These are company commitments, not independent findings.<sup class="cite"><a href="#src-60">60</a></sup></li>
 </ul>
 </section>
 
@@ -461,13 +511,16 @@ the potential is realized.</p>
     <h3>Claims that are often overstated</h3>
     <ul>
       <li>&ldquo;Every ChatGPT question uses a bottle of water.&rdquo; The original estimate was one bottle per 10&ndash;50
-      responses, mostly water at power plants, on 2023 hardware.</li>
+      responses, mostly water at power plants, on 2023 hardware. OpenAI&rsquo;s 2026 measurements, counting power-plant
+      water, come to about one bottle per 40&ndash;75 average queries.</li>
       <li>&ldquo;AI is a major share of global emissions.&rdquo; Data centers of every kind produce about 0.5% of energy-related
       CO&#8322;.</li>
-      <li>&ldquo;My chatbot use is a meaningful part of my footprint.&rdquo; Ten prompts a day is about 0.01% of household
-      electricity; one burger equals tens of thousands of prompts.</li>
-      <li>&ldquo;A prompt uses ten times a Google search.&rdquo; Current disclosures (0.24&ndash;0.34&nbsp;Wh) are about the same
-      as the oft-quoted 2009 search figure.</li>
+      <li>&ldquo;My chatbot use is a meaningful part of my footprint.&rdquo; Ten typical prompts a day is about 0.01% of
+      household electricity (about 0.1% at the average); one burger&rsquo;s emissions equal thousands to tens of thousands
+      of prompts.</li>
+      <li>&ldquo;A prompt uses ten times a Google search.&rdquo; A typical query (0.24&ndash;0.33&nbsp;Wh) is about the same as
+      the oft-quoted 2009 search figure. The average query, pulled up by long jobs, is about ten times, so the claim is wrong
+      for typical use and roughly right for the average.</li>
       <li>&ldquo;Data centers are why everyone&rsquo;s bill is rising.&rdquo; The effect is real in some markets and absent in
       others.</li>
     </ul>
@@ -490,7 +543,9 @@ matters.</p>
   <li><strong>Compared with what?</strong> Is the right comparison AI versus no AI, AI versus a person doing the work, or AI
   versus some other tool? The answer changes the calculation.</li>
   <li><strong>Efficiency and appetite.</strong> Energy per task has fallen roughly tenfold a year, yet total use keeps rising.
-  Is that a failure, or simply what happens when something becomes useful?</li>
+  OpenAI measured a 27% drop in average energy per query in just four months of 2026, even as queries grew
+  longer.<sup class="cite"><a href="#src-60">60</a></sup> Is rising total use a failure, or simply what happens when something
+  becomes useful?</li>
   <li><strong>Our neighbors.</strong> The heaviest costs fall on particular places, such as South Memphis or a small Oregon
   town. What do care for creation and love of neighbor ask of the institutions and individuals who benefit?</li>
   <li><strong>What should we ask for?</strong> Before our campus adopts AI tools, what would we want vendors to disclose, and
@@ -509,6 +564,11 @@ directed and reviewed by Ian Lundholm. An estimate of what the work itself used 
 <a href="#this-report">&ldquo;What did this report cost?&rdquo;</a></p>
 <p>This field moves quickly: several figures here were revised within the past year, and per-prompt energy is falling fast. If you
 spot an error or a better source, please say so.</p>
+<p><strong>December 2026 update.</strong> Added OpenAI&rsquo;s measured per-query study, checked against its full technical
+report.<sup class="cite"><a href="#src-59">59</a>,<a href="#src-60">60</a></sup> Its distinction between typical and average
+queries changed several comparisons. The largest change: the yearly total for ChatGPT prompts in &ldquo;If prompts are so
+small, what are the data centers for?&rdquo; is now about eight times higher, though it is still a small share of
+data-center electricity.</p>
 </section>
 
 <!-- ============================================================ -->
@@ -599,6 +659,12 @@ spot an error or a better source, please say so.</p>
 <ol start="57">
   <li id="src-57">Anthropic, <a href="https://platform.claude.com/docs/en/about-claude/pricing">Claude API pricing</a>: cache hits are billed at 0.05&ndash;0.1&times; the base input price.</li>
   <li id="src-58">U.S. Energy Information Administration, <a href="https://www.eia.gov/tools/faqs/faq.php?id=74&amp;t=11">How much carbon dioxide is produced per kilowatt-hour of U.S. electricity generation?</a> (about 0.81 lb per kWh in 2023).</li>
+</ol>
+
+<h3>Added in the December 2026 update</h3>
+<ol start="59">
+  <li id="src-59">OpenAI, <a href="https://openai.com/index/how-much-water-and-electricity-does-ai-use/">How much water and electricity does AI use?</a> (December 2026).</li>
+  <li id="src-60">Chun, Donnelly, Mohammad and Gaubert, OpenAI, <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf"><em>Inference Water and Energy Use</em></a>, technical report (December 2026). ChatGPT and Codex queries sampled in July 2026; method reviewed, but not independently verified, by an outside expert.</li>
 </ol>
 </section>
 
