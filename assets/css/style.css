@@ -389,3 +389,11 @@ footer a {
 mjx-assistive-mml {
   max-width: 100% !important;
 }
+
+/* Phones: brand on one line, the nav links in a row under it. */
+@media (max-width: 600px) {
+  .navbar { padding: 10px 0; }
+  .navbar-content { flex-wrap: wrap; gap: 4px 0; }
+  .nav-links { display: flex; gap: 20px; width: 100%; }
+  .nav-links a { margin-left: 0; white-space: nowrap; }
+}
