@@ -34,7 +34,7 @@ L 144.568421 105.410526
 L 144.568421 27.094737 
 L 27.094737 27.094737 
 z
-" clip-path="url(#pbcad70936e)" style="fill: #cfeaf7; stroke: #222222; stroke-linejoin: miter"/>
+" clip-path="url(#p7e55981779)" style="fill: #cfeaf7; stroke: #222222; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 144.568421 105.410526 
@@ -42,7 +42,7 @@ L 222.884211 105.410526
 L 222.884211 27.094737 
 L 144.568421 27.094737 
 z
-" clip-path="url(#pbcad70936e)" style="fill: #fbd9c5; stroke: #222222; stroke-linejoin: miter"/>
+" clip-path="url(#p7e55981779)" style="fill: #fbd9c5; stroke: #222222; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- $ab$ -->
@@ -199,7 +199,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pbcad70936e">
+  <clipPath id="p7e55981779">
    <rect x="3.6" y="3.6" width="223.2" height="105.726316"/>
   </clipPath>
  </defs>

@@ -112,6 +112,13 @@ function viewHome() {
   };
 }
 
+/** The idea and its nearer neighbors. A few connections cross the whole graph, and framing those would shrink everything else. */
+function closeBy(n, list) {
+  const far = m => Math.hypot(...m.p.map((x, i) => x - n.p[i])), sorted = list.map(far).sort((x, y) => x - y);
+  const limit = Math.max(90, 1.4 * (sorted[Math.floor(sorted.length / 2)] || 0));
+  return [n, ...list.filter(m => far(m) <= limit)];
+}
+
 function viewIdea(n) {
   const c = courses.get(n.c), lit = new Map([[n, 1]]);
   if (isBig(n)) {
@@ -152,7 +159,7 @@ function viewIdea(n) {
       ${n.big.length ? `<h3>Big ideas</h3>${list(n.big)}` : ''}
       ${links.length ? `<h3>See it and practice it</h3>${rows(links)}` : ''}`,
     lit, tubes: neighborTubes([...n.down, ...n.up, ...n.side, ...n.big], 1), main: n,
-    fit: [n, ...n.down.map(e => e.a), ...n.up.map(e => e.b), ...n.side.map(e => other(e, n))],
+    fit: closeBy(n, [...n.down, ...n.up, ...n.side].map(e => other(e, n))),
   };
 }
 
@@ -236,7 +243,7 @@ function viewDay(cid, label) {
     html: `${home}<div class="cg-meta"><span class="cg-dot" style="--c:var(--${c.strand})"></span><a href="#course/${cid}">${c.title}</a></div>
       <h2>${day.label}${day.title ? `: ${day.title}` : ''}</h2>${day.url ? `<p><a href="${BASE}${day.url}">Open the class page</a></p>` : ''}
       ${rows(home_.map(n => row(n, n.t)))}
-      ${visits.length ? `<h3>Ideas that come back</h3>${rows(visits.map(n => row(n, `First seen in ${where(n)}`)))}` : ''}
+      ${visits.length ? `<h3>Ideas shared with other days</h3>${rows(visits.map(n => row(n, `Also in ${where(n)}`)))}` : ''}
       <div class="cg-acts">${near(k - 1) || ''}${near(k + 1) || ''}</div>`,
     lit, tubes, fit: [...lit.keys()],
   };
@@ -289,9 +296,9 @@ function buildStage() {
   const bg = new THREE.Color(tone('bg')), scene = new THREE.Scene();
   scene.background = bg;
   scene.fog = new THREE.Fog(bg, 100, 1000);
-  const camera = new THREE.PerspectiveCamera(42, 1, 1, 4000);
+  const camera = new THREE.PerspectiveCamera(42, 1, 2, 9000);
   const controls = new OrbitControls(camera, canvas);
-  Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 25, maxDistance: 1400, autoRotateSpeed: .55, zoomToCursor: true });
+  Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 25, maxDistance: 3200, autoRotateSpeed: .55, zoomToCursor: true });
   scene.add(new THREE.HemisphereLight(0xffffff, 0x6a5f55, 2.1));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
   camera.add(sun); sun.position.set(.6, 1, .8); scene.add(camera);
@@ -432,7 +439,7 @@ function buildStage() {
         : isBig(n) ? [[mid, n.sy - lift - 19], [mid, n.sy + lift + 1], [n.sx + lift, n.sy - 9], [n.sx - lift - n.w, n.sy - 9]]
           : [[n.sx + lift, n.sy - 9], [n.sx - lift - n.w, n.sy - 9]];
       const clear = ([x, y]) => x > 2 && x + n.w < W - 2 && !placed.some(b => x < b[2] + 6 && x + n.w > b[0] - 6 && y < b[3] + 1 && y + 18 > b[1] - 1);
-      const at = spots.find(clear) || (on ? spots[0] : null);
+      const at = spots.find(clear) || (on ? [Math.min(Math.max(mid, 4), Math.max(W - n.w - 4, 4)), n.sy + lift + 2] : null);
       if (!at) continue;
       const box = [at[0], at[1], at[0] + n.w, at[1] + 18, n];
       box.cls = cls;
@@ -460,13 +467,13 @@ function buildStage() {
     const axes = [right, over, look], to = new THREE.Vector3();
     for (const a of axes) { const s = list.map(n => n.pos.dot(a)); to.addScaledVector(a, (Math.min(...s) + Math.max(...s)) / 2); }
     if (view.main && list.length > 1 && list.length < 40) to.lerp(view.main.pos, .3);
-    const tall = Math.tan(THREE.MathUtils.degToRad(21)) * .84, wide = Math.tan(THREE.MathUtils.degToRad(21)) * camera.aspect * .8;
+    const tall = Math.tan(THREE.MathUtils.degToRad(21)) * .8, wide = Math.tan(THREE.MathUtils.degToRad(21)) * camera.aspect * .8;
     let dist = 95;
     for (const n of list) {
       v.subVectors(n.pos, to);
       dist = Math.max(dist, v.dot(look) + Math.max((Math.abs(v.dot(right)) + 6) / wide, (Math.abs(v.dot(over)) + 6) / tall));
     }
-    const end = to.clone().addScaledVector(look, Math.min(dist, 1350));
+    const end = to.clone().addScaledVector(look, Math.min(dist, 3000));
     if (quick) { camera.position.copy(end); controls.target.copy(to); controls.update(); flight = null; } else {
       flight = { t0: performance.now(), ms: 850, p0: camera.position.clone(), q0: controls.target.clone(), p1: end, q1: to };
     }
@@ -478,13 +485,14 @@ function buildStage() {
     for (const n of nodes) {
       const s = lit ? lit.get(n) : 1;
       mix.copy(n.color);
-      if (s === undefined) mix.lerp(bg, .89); else if (lit) mix.lerp(bg, .5 * (1 - s));
+      if (s === undefined) mix.lerp(bg, .91); else if (lit) mix.lerp(bg, .5 * (1 - s));
       if (n === view.main) mix.lerp(cream, .35);
       kinds[n.k].setColorAt(n.slot, mix);
     }
     for (const k in kinds) if (kinds[k].instanceColor) kinds[k].instanceColor.needsUpdate = true;
     for (const [n, s] of halos) s.material.opacity = !lit ? 1 : lit.has(n) ? 1 : .1;
-    paintWeb(lit ? .035 : .3);
+    const thin = Math.min(1, 24 / Math.sqrt(plainEdges.length));     // more edges, fainter edges
+    paintWeb((lit ? .035 : .34) * thin);
     drawTubes(view.tubes || []);
     wake();
   }

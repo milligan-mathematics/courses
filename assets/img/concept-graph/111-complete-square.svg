@@ -34,7 +34,7 @@ L 111.015 131.805
 L 111.015 27.855 
 L 7.065 27.855 
 z
-" clip-path="url(#p294d7aebd4)" style="fill: #cfeaf7; stroke: #222222; stroke-linejoin: miter"/>
+" clip-path="url(#p4f11046877)" style="fill: #cfeaf7; stroke: #222222; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 111.015 131.805 
@@ -42,7 +42,7 @@ L 145.665 131.805
 L 145.665 27.855 
 L 111.015 27.855 
 z
-" clip-path="url(#p294d7aebd4)" style="fill: #fbd9c5; stroke: #222222; stroke-linejoin: miter"/>
+" clip-path="url(#p4f11046877)" style="fill: #fbd9c5; stroke: #222222; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 7.065 166.455 
@@ -50,7 +50,7 @@ L 111.015 166.455
 L 111.015 131.805 
 L 7.065 131.805 
 z
-" clip-path="url(#p294d7aebd4)" style="fill: #fbd9c5; stroke: #222222; stroke-linejoin: miter"/>
+" clip-path="url(#p4f11046877)" style="fill: #fbd9c5; stroke: #222222; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 111.015 166.455 
@@ -58,7 +58,7 @@ L 145.665 166.455
 L 145.665 131.805 
 L 111.015 131.805 
 z
-" clip-path="url(#p294d7aebd4)" style="fill: #ffffff; stroke-dasharray: 7.4,3.2; stroke-dashoffset: 0; stroke: #cd5920; stroke-width: 2; stroke-linejoin: miter"/>
+" clip-path="url(#p4f11046877)" style="fill: #ffffff; stroke-dasharray: 7.4,3.2; stroke-dashoffset: 0; stroke: #cd5920; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- $x^2$ -->
@@ -307,7 +307,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p294d7aebd4">
+  <clipPath id="p4f11046877">
    <rect x="3.6" y="3.6" width="145.53" height="166.32"/>
   </clipPath>
  </defs>
