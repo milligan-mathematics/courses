@@ -83,6 +83,8 @@ const row = (n, note = '') =>
 const rows = items => `<ul class="cg-list">${items.join('')}</ul>`;
 const home = '<div class="cg-meta"><a href="#">All ideas</a></div>';
 
+const picture = n => `<img class="cg-pic" src="${BASE}/assets/img/concept-graph/${n.g[0]}" alt="${n.g[1].replace(/"/g, '&quot;')}">`;
+
 // ---- views ------------------------------------------------------------------------------------------------------
 // A view returns { html, lit: Map(node -> strength), tubes: [[a, b, type, strength]], main, fit: [nodes] }.
 const neighborTubes = (list, s) => list.map(e => [e.a, e.b, e.t, s]);
@@ -137,6 +139,7 @@ function viewIdea(n) {
     html: `${home}
       <div class="cg-meta">${icon(n.k, c.strand)} ${KIND[n.k]} <a href="${dayLink(n.c, day.label)}">${where(n)}</a>${page}</div>
       <h2>${n.n}</h2><p class="say">${n.t}</p>${n.s ? `<p class="see">${n.s}</p>` : ''}
+      ${n.g ? picture(n) : ''}
       ${also.length ? `<p class="soft">Also comes up in ${also.join('; ')}.</p>` : ''}
       <div class="cg-acts">
         ${under ? `<a class="cg-act main" href="#back/${n.id}">I'm lost, trace back</a>` : ''}
@@ -214,7 +217,7 @@ function viewWalk(id, step) {
     html: `${home}<div class="cg-meta">${t.title} <span class="cg-count">${k} of ${stops.length}</span></div>
       <h2>${n.n}</h2><p class="cg-walk-say">${say}</p>
       <div class="cg-acts">${go(k - 1, 'Back')}${k < stops.length ? go(k + 1, `Next: ${stops[k].n}`, true) : '<a class="cg-act main" href="#">Finish</a>'}</div>
-      <h3>${KIND[n.k]}, ${where(n)}</h3><p class="say">${n.t}</p>${n.s ? `<p class="see">${n.s}</p>` : ''}
+      <h3>${KIND[n.k]}, ${where(n)}</h3><p class="say">${n.t}</p>${n.s ? `<p class="see">${n.s}</p>` : ''}${n.g ? picture(n) : ''}
       <p><a href="#idea/${n.id}">See everything connected to this idea</a></p>`,
     lit, tubes: stops.slice(1).map((m, i) => [stops[i], m, 'w', i + 1 < k ? 1 : .35]), main: n,
     fit: [n, stops[k - 2], stops[k]].filter(Boolean),

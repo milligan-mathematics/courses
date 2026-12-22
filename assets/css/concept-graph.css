@@ -85,6 +85,7 @@ body:has(.cg) footer { display: none; }
 .cg-panel p { margin: 0 0 12px; line-height: 1.55; }
 .cg-panel .say { font-size: 17px; }
 .cg-panel .see { font-size: 16px; color: var(--big); background: var(--raise); border-radius: 10px; padding: 11px 14px; }
+.cg-pic { display: block; max-width: 100%; max-height: 300px; margin: 0 auto 14px; padding: 10px; background: #fff; border-radius: 10px; }
 .cg-panel .soft { color: var(--ink-2); font-size: 15px; }
 .cg-panel a { color: var(--hot); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 .cg-panel a:hover { color: var(--ink); }
