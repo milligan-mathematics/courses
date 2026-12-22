@@ -23,5 +23,12 @@ layout: default
             {% endfor %}
         </div>
         {% endif %}
+
+        {% comment %} MATH 303 sections are on the concept graph. The section number is the file name: 11-3 -> 11.3 {% endcomment %}
+        {% if page.course_url == "/303/" %}
+        {% assign sec = page.name | split: "." | first | replace: "-", "." %}
+        <p style="margin-top: var(--spacing-lg);"><a href="{{ site.baseurl }}/graph/#day/303/{{ sec }}">See {{ sec }} on the concept graph</a>:
+            the main ideas, what they rest on, and where they lead.</p>
+        {% endif %}
     </div>
 </div>

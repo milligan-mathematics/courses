@@ -478,7 +478,7 @@ function buildStage() {
     for (const n of nodes) {
       const s = lit ? lit.get(n) : 1;
       mix.copy(n.color);
-      if (s === undefined) mix.lerp(bg, .86); else if (lit) mix.lerp(bg, .5 * (1 - s));
+      if (s === undefined) mix.lerp(bg, .89); else if (lit) mix.lerp(bg, .5 * (1 - s));
       if (n === view.main) mix.lerp(cream, .35);
       kinds[n.k].setColorAt(n.slot, mix);
     }
