@@ -1,0 +1,36 @@
+---
+layout: default
+title: "Concept Graph"
+hide_from_home: true
+---
+
+<link rel="stylesheet" href="{{ site.baseurl }}/assets/css/concept-graph.css">
+
+<div id="cg" class="cg" data-base="{{ site.baseurl }}">
+  <section class="cg-stage" aria-label="3D concept graph">
+    <canvas id="cg-canvas" tabindex="0"
+      aria-label="Three-dimensional graph of ideas. Everything in it can also be reached from the lists beside it."></canvas>
+    <div id="cg-labels" class="cg-labels" aria-hidden="true"></div>
+    <div id="cg-courses" class="cg-courses" role="group" aria-label="Show one course"></div>
+    <details class="cg-key" id="cg-key" open>
+      <summary>Key</summary>
+      <div id="cg-key-body"></div>
+    </details>
+    <div class="cg-tools">
+      <button type="button" id="cg-home">Whole graph</button>
+      <button type="button" id="cg-spin" aria-pressed="false">Spin</button>
+    </div>
+    <p id="cg-nogl" class="cg-nogl" hidden>This browser can't draw the 3D picture, but the lists have every idea and connection.</p>
+  </section>
+
+  <section class="cg-side" aria-label="Ideas">
+    <div class="cg-search">
+      <label for="cg-q" class="cg-sr">Search for an idea</label>
+      <input id="cg-q" type="search" placeholder="Search for an idea" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="cg-panel" class="cg-panel" tabindex="-1" aria-live="polite"></div>
+  </section>
+</div>
+
+<noscript><p class="container">The concept graph needs JavaScript.</p></noscript>
+<script type="module" src="{{ site.baseurl }}/assets/js/concept-graph/app.js"></script>

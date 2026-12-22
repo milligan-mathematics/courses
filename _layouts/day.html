@@ -53,6 +53,12 @@ every widget below the first one that touched them.
 
         {{ content }}
 
+        {% comment %} Courses whose days are on the concept graph (built from workshop/ideas). {% endcomment %}
+        {% if course == 308 %}
+        <p><a href="{{ site.baseurl }}/graph/#day/{{ course }}/Day%20{{ page.day }}">See Day {{ page.day }} on the concept graph</a>: the
+            main ideas, what they rest on, and where they lead.</p>
+        {% endif %}
+
         {% comment %}
         Only link a neighbouring day if that page actually exists - days are being
         built out gradually, so a blind {{ day | minus: 1 }} link would 404.
