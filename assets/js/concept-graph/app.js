@@ -9,7 +9,7 @@ const BASE = root.dataset.base || '';
 const css = getComputedStyle(root);
 const tone = name => css.getPropertyValue('--' + name).trim();
 
-const data = await (await fetch(new URL('./graph.json', import.meta.url))).json();
+const data = await (await fetch(new URL('./graph.json' + new URL(import.meta.url).search, import.meta.url))).json();
 const nodes = data.nodes, byId = new Map(nodes.map((n, i) => [n.id, Object.assign(n, { i })]));
 const courses = new Map(data.courses.map(c => [c.id, c]));
 const isBig = n => n.k === 'big';
@@ -112,11 +112,12 @@ function viewHome() {
   };
 }
 
-/** The idea and its nearer neighbors. A few connections cross the whole graph, and framing those would shrink everything else. */
-function closeBy(n, list) {
+/** What to keep in frame: what the idea rests on and leads to, plus the nearer relatives. On a phone, only the nearer ones. */
+function closeBy(n) {
+  const list = [...n.down, ...n.up, ...n.side].map(e => other(e, n)), direct = new Set([...n.down, ...n.up].map(e => other(e, n)));
   const far = m => Math.hypot(...m.p.map((x, i) => x - n.p[i])), sorted = list.map(far).sort((x, y) => x - y);
   const limit = Math.max(90, 1.4 * (sorted[Math.floor(sorted.length / 2)] || 0));
-  return [n, ...list.filter(m => far(m) <= limit)];
+  return [n, ...list.filter(m => far(m) <= limit || (innerWidth > 820 && direct.has(m)))];
 }
 
 function viewIdea(n) {
@@ -159,7 +160,7 @@ function viewIdea(n) {
       ${n.big.length ? `<h3>Big ideas</h3>${list(n.big)}` : ''}
       ${links.length ? `<h3>See it and practice it</h3>${rows(links)}` : ''}`,
     lit, tubes: neighborTubes([...n.down, ...n.up, ...n.side, ...n.big], 1), main: n,
-    fit: closeBy(n, [...n.down, ...n.up, ...n.side].map(e => other(e, n))),
+    fit: closeBy(n),
   };
 }
 
@@ -497,11 +498,14 @@ function buildStage() {
     wake();
   }
 
-  // Draw only while something is moving.
-  let busyUntil = 0, frame = 0;
-  const wake = (ms = 700) => { busyUntil = Math.max(busyUntil, performance.now() + ms); if (!frame) frame = requestAnimationFrame(tick); };
+  // Draw only while something is moving. At most one frame may ever be waiting: moving the camera calls wake() from inside
+  // tick(), and scheduling a second frame there doubles the work on every frame until the graphics chip gives up.
+  let busyUntil = 0, frame = 0, draws = 0, asleep = false;
+  const wake = (ms = 700) => { busyUntil = Math.max(busyUntil, performance.now() + ms); if (!frame && !asleep) frame = requestAnimationFrame(tick); };
   function tick(now) {
     frame = 0;
+    if (asleep) return;
+    draws++;
     if (flight) {
       const u = Math.min((now - flight.t0) / flight.ms, 1), s = u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2;
       camera.position.lerpVectors(flight.p0, flight.p1, Math.max(s, 0)); controls.target.lerpVectors(flight.q0, flight.q1, Math.max(s, 0));
@@ -513,8 +517,13 @@ function buildStage() {
     const pulsing = drawPulses(now);
     renderer.render(scene, camera);
     drawLabels();
-    if (flight || pulsing || controls.autoRotate || now < busyUntil) frame = requestAnimationFrame(tick);
+    if (!frame && (flight || pulsing || controls.autoRotate || now < busyUntil)) frame = requestAnimationFrame(tick);
   }
+  // If the browser takes the graphics chip away, say so, and pick up again when it comes back.
+  canvas.addEventListener('webglcontextlost', () => { asleep = true; canvas.style.visibility = layer.style.visibility = 'hidden'; $('cg-lost').hidden = false; });
+  canvas.addEventListener('webglcontextrestored', () => {
+    asleep = false; canvas.style.visibility = layer.style.visibility = ''; $('cg-lost').hidden = true; paint();
+  });
   controls.addEventListener('change', () => wake());
   controls.addEventListener('start', () => { flight = null; spin(false); canvas.classList.add('drag'); });
   controls.addEventListener('end', () => canvas.classList.remove('drag'));
@@ -558,7 +567,7 @@ function buildStage() {
     controls.autoRotate = on; $('cg-spin').setAttribute('aria-pressed', on); if (on) wake();
   }
   camera.position.set(0, 0, 100); controls.target.set(0, 0, 0);
-  return { fit, paint, spin, spinning: () => controls.autoRotate, state: () => ({ placed: placed.length, tubes: tubes.count, beads: beads.count }) };
+  return { fit, paint, spin, spinning: () => controls.autoRotate, state: () => ({ draws, placed: placed.length, tubes: tubes.count, beads: beads.count }) };
 }
 
 // ---- putting it together ----------------------------------------------------------------------------------------

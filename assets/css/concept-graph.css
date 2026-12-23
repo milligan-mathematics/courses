@@ -32,7 +32,7 @@
 body:has(.cg) footer { display: none; }
 
 /* The picture */
-.cg-stage { position: relative; overflow: hidden; min-width: 0; }
+.cg-stage { position: relative; overflow: hidden; min-width: 0; background: var(--bg); }
 .cg-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .cg-stage canvas.over { cursor: pointer; }
 .cg-stage canvas.drag { cursor: grabbing; }

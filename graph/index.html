@@ -4,7 +4,7 @@ title: "Concept Graph"
 hide_from_home: true
 ---
 
-<link rel="stylesheet" href="{{ site.baseurl }}/assets/css/concept-graph.css">
+<link rel="stylesheet" href="{{ site.baseurl }}/assets/css/concept-graph.css?v={{ site.time | date: '%s' }}">
 
 <div id="cg" class="cg" data-base="{{ site.baseurl }}">
   <section class="cg-stage" aria-label="3D concept graph">
@@ -20,6 +20,7 @@ hide_from_home: true
       <button type="button" id="cg-home">Whole graph</button>
       <button type="button" id="cg-spin" aria-pressed="false">Spin</button>
     </div>
+    <p id="cg-lost" class="cg-nogl" hidden>The picture stopped. It should come back by itself in a moment. If it doesn't, reload the page. The lists still work.</p>
     <p id="cg-nogl" class="cg-nogl" hidden>This browser can't draw the 3D picture, but the lists have every idea and connection.</p>
   </section>
 
@@ -33,4 +34,4 @@ hide_from_home: true
 </div>
 
 <noscript><p class="container">The concept graph needs JavaScript.</p></noscript>
-<script type="module" src="{{ site.baseurl }}/assets/js/concept-graph/app.js"></script>
+<script type="module" src="{{ site.baseurl }}/assets/js/concept-graph/app.js?v={{ site.time | date: '%s' }}"></script>
