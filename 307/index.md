@@ -8,6 +8,11 @@ nav_order: 307
 # MATH 307: Linear Algebra
 
 <div class="resource-grid">
+    <a href="out-of-the-origin/" class="resource-card">
+        <h4>Out of the Origin</h4>
+        <div class="resource-meta">Game</div>
+        <p class="resource-desc">Wake up at the zero vector and find your way out. A first-person puzzle game that turns span, null space, eigenvectors and 29 other words into places you can walk through.</p>
+    </a>
     <a href="linear-dynamical-system.html" class="resource-card">
         <h4>Linear Dynamical System</h4>
         <div class="resource-meta">Interactive Demo</div>
