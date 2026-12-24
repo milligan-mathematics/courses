@@ -65,7 +65,7 @@ export class HouseLevel extends Level {
   raise(o) { // put up a new house and take the old one away
     this.raze(); if (o.G.additive && !o.label) o = { ...o, label: (k, d) => (d < 0 ? '−' : '') + o.gens[k].name }; const t0 = new Set(this.tickers); this.H = new Wing(this, { day: this.day, onMove: (a, k, d, b) => this.moved?.(a, k, d, b), ...o }); this.G = this.H.G; this.gens = this.H.gens; this.houseTicks = this.tickers.filter(f => !t0.has(f)); this.rods = new Rods(this); this.H.path = []; this.p.pitch = 0.02; return this.H;
   }
-  raze() { if (!this.H) return; this.H.busy = true; this.H.group.parent?.remove(this.H.group); dispose(this.H.group); this.rods?.m.parent?.remove(this.rods.m); this.tickers = this.tickers.filter(f => !this.houseTicks.includes(f)); this.H = null; }
+  raze() { if (!this.H) return; this.H.leave(); this.H.group.parent?.remove(this.H.group); dispose(this.H.group); this.rods?.m.parent?.remove(this.rods.m); this.tickers = this.tickers.filter(f => !this.houseTicks.includes(f)); this.H = null; }
   clearRoom() { if (this.T) this.raze(); this.moved = null; this.act = null; this.cam = null; super.clearRoom(); }
   camera(c) { const s = this.cam; if (!s) return; const m = new THREE.Matrix4().lookAt(s.from, s.to, new V3(0, 1, 0)), q = new THREE.Quaternion().setFromRotationMatrix(m); c.position.lerp(s.from, s.k); c.quaternion.slerp(q, s.k); }
   async watch(from, to, during) { // the camera steps outside, watches, and comes back
@@ -83,7 +83,7 @@ export class HouseLevel extends Level {
     const near = () => !(base ?? this.H).busy && !this.T?.done; list.forEach((o, i) => this.item({ post: i, pos: () => G[i].position.clone().add(new V3(0, 1.1, 0)), r: 2.9, when: near, label: () => `Raise it (${num(vals[i] * (o.by ?? 1))} now)`, labelQ: 'Lower it', act: () => turn(i, 1), actQ: () => turn(i, -1) }));
     this.item({ post: 'go', pos: () => go.position.clone().add(new V3(0, 1.2, 0)), r: 2.9, when: near, label: () => `Answer ${num(total())}`, act: () => say(total()) }); return this.post = { vals, total, show, all, remove: () => { this.un(put); all.forEach(g => g.parent?.remove(g)); this.items = this.items.filter(i => i.post === undefined); } };
   }
-  terrace(c, R = 16, color = 0x2c3560) { if (this.H) this.H.busy = true; const f = this.add(new THREE.Mesh(merge([bake(new THREE.CylinderGeometry(R, R * 0.96, 0.8, 40).translate(0, -0.4, 0), color), bake(new THREE.CylinderGeometry(R * 0.9, R * 0.3, R * 0.8, 11).translate(0, -R * 0.4 - 0.8, 0), color)]), solid({ fog: false }))); f.position.copy(c); this.ok = (x, z) => Math.hypot(x - c.x, z - c.z) < R - 0.8; this.ground = () => c.y; this.p.pos.copy(c).add(new V3(0, 0, R * 0.62)); this.p.yaw = 0; this.p.pitch = 0.12; return f; }
+  terrace(c, R = 16, color = 0x2c3560) { this.H?.leave(); const f = this.add(new THREE.Mesh(merge([bake(new THREE.CylinderGeometry(R, R * 0.96, 0.8, 40).translate(0, -0.4, 0), color), bake(new THREE.CylinderGeometry(R * 0.9, R * 0.3, R * 0.8, 11).translate(0, -R * 0.4 - 0.8, 0), color)]), solid({ fog: false }))); f.position.copy(c); this.ok = (x, z) => Math.hypot(x - c.x, z - c.z) < R - 0.8; this.ground = () => c.y; this.p.pos.copy(c).add(new V3(0, 0, R * 0.62)); this.p.yaw = 0; this.p.pitch = 0.12; return f; }
 }
 
 /* ---------- the chandelier: every subgroup as a small glowing model of the house, larger ones higher ---------- */

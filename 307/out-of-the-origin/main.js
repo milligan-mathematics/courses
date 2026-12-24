@@ -33,6 +33,7 @@ const ui = {
   extra(h) { $('extra').innerHTML = h || ''; $('extra').hidden = !h; },
 };
 
+let AT = new URLSearchParams(location.search).get('at')?.split('.'); // ?at=4.collect starts chapter 4 at the scene collect()
 let engine;
 try { engine = new Engine($('view')); } catch (e) { console.warn(e); $('nogl').hidden = false; $('title').hidden = true; }
 const sound = new Sound(); sound.on = save.sound;
@@ -46,7 +47,7 @@ const game = window.game = {
     show(null); ui.clear(); ui.cards = []; ui.flip(); this.seen.clear(); $('hud').hidden = false;
     const { default: L } = await import(ch.cls); await document.fonts.ready; this.tier = tier; const level = new L(this); this.chapter = n; board.page(tier ? 'practice' : n, !!tier); engine.setLevel(level); sound.start(); sound.ambient(level.chord);
     $('chap').textContent = `${n}. ${ch.name}`; $('plate').innerHTML = `<span>${tier ? `Practice: ${TIER[tier]}` : `Chapter ${n}`}</span>${ch.name}<small>${tier ? 'Five puzzles' : ch.tag}</small>`; $('plate').classList.remove('run'); void $('plate').offsetWidth; $('plate').classList.add('run');
-    engine.keys.clear(); engine.paused = false; engine.render(); level.begin(); $('fade').classList.remove('on'); this.busy = false;
+    engine.keys.clear(); engine.paused = false; engine.render(); level.begin(); if (AT && AT[0] == n && !tier && typeof level[AT[1]] === 'function') { level[AT[1]](); AT = null; } $('fade').classList.remove('on'); this.busy = false;
   },
   complete(n) { if (!save.done.includes(n)) save.done.push(n); store(); },
   finish(n) { // called by a chapter when its last gate opens
@@ -54,7 +55,7 @@ const game = window.game = {
   },
   // Practice mode
   progress(L) { board.page('practice', true); const c = CHAPTERS[this.chapter - 1] ?? CHAPTERS[0]; $('chap').textContent = `${c.id}. ${c.name}, practice (${TIER[L.tier]}): ${L.T.k} of ${L.T.of}`; },
-  async blink(fn) { $('fade').classList.add('on', 'quick'); await sleep(this.fast ? 5 : 260); fn(); $('fade').classList.remove('on'); setTimeout(() => $('fade').classList.remove('quick'), 300); },
+  async blink(fn) { $('fade').classList.add('on', 'quick'); await sleep(this.fast ? 5 : 260); engine.newScene(); fn(); $('fade').classList.remove('on'); setTimeout(() => $('fade').classList.remove('quick'), 300); },
   practiced(L) {
     const n = this.chapter, t = L.tier, off = L.T.slips + L.T.hints, s = off === 0 ? 3 : off <= 3 ? 2 : 1, key = `${n}-${t}`; save.stars[key] = Math.max(save.stars[key] ?? 0, s); store(); sound.win(); engine.paused = true; engine.unlock(); sound.hush(true); this.result = { n, t, s };
     const say = s === 3 ? 'Five for five, with no wrong tries and no hints.' : `${plural(L.T.slips, 'wrong try', 'wrong tries')} and ${plural(L.T.hints, 'hint')}. ${s === 2 ? 'None at all earns three stars.' : 'Try again for more stars. The puzzles will be new.'}`;
@@ -97,8 +98,8 @@ const board = game.board = new Board(game);
 const next = () => CHAPTERS.find(c => !c.soon && !save.done.includes(c.id))?.id ?? CHAPTERS.filter(c => !c.soon).pop().id;
 if (engine) {
   Object.assign(engine, { sens: save.sens, invert: save.invert, gentle: save.gentle });
-  $('play').textContent = save.done.length ? `Continue: chapter ${next()}` : GAME.begin ?? 'Wake up';
-  $('play').onclick = () => { sound.start(); engine.lock(); game.go(next()); }; $('titlechaps').onclick = () => game.menu('chapters');
+  $('play').textContent = AT ? `Continue: chapter ${AT[0]}` : save.done.length ? `Continue: chapter ${next()}` : GAME.begin ?? 'Wake up';
+  $('play').onclick = () => { sound.start(); engine.lock(); game.go(AT && CHAPTERS[AT[0] - 1] ? +AT[0] : next()); }; $('titlechaps').onclick = () => game.menu('chapters');
   $('wordbtn').onclick = () => game.menu('words'); $('menubtn').onclick = () => game.menu('pause'); $('hintbtn').onclick = () => ui.hint();
   engine.onLockLost = () => { if (!engine.paused && !game.busy) game.menu('pause'); };
   const use = q => { const t = engine.target; if (!t || engine.paused) return; const f = q ? t.actQ : t.act; if (f) f.call(t); };

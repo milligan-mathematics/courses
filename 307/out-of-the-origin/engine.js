@@ -290,6 +290,7 @@ export class Engine {
   faceDir(v) { const L = Math.hypot(v.x, v.y, v.z) || 1; this.p.yaw = Math.atan2(-v.x, -v.z); this.p.pitch = Math.asin(clamp(v.y / L, -1, 1)); }
   tween(dur, fn, ease = smooth) { const owner = this.level; return new Promise(res => { this.tweens.push({ t: 0, dur, fn, ease, res, owner }); }); }
   wait(s) { return this.tween(s, () => {}); }
+  newScene() { for (const w of this.tweens) w.old = true; } // whatever was moving the player before the scene changed may finish, but it may not move the player any more
 
   setLevel(level) {
     if (this.level) { this.scene.remove(this.level.group); dispose(this.level.group); }
@@ -308,7 +309,7 @@ export class Engine {
     const L = this.level; if (!L) return;
     if (this.paused) { this.place(); return; }
     const k = this.keys, a = 1.9 * dt; this.lookBy(((k.has('ArrowLeft') ? 1 : 0) - (k.has('ArrowRight') ? 1 : 0)) * a, ((k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0)) * a);
-    for (const w of [...this.tweens]) { w.t += dt; const x = Math.min(1, w.t / w.dur); w.fn(w.ease(x)); if (x >= 1) { this.tweens.splice(this.tweens.indexOf(w), 1); if (w.owner === this.level) w.res(); } }
+    for (const w of [...this.tweens]) { w.t += dt; const x = Math.min(1, w.t / w.dur), p = this.p, was = w.old && [p.pos.clone(), p.yaw, p.pitch, p.eye]; w.fn(w.ease(x)); if (was) { p.pos.copy(was[0]); [, p.yaw, p.pitch, p.eye] = was; } if (x >= 1) { this.tweens.splice(this.tweens.indexOf(w), 1); if (w.owner === this.level) w.res(); } }
     if (this.level !== L) return;
     const d = this.frozen ? new THREE.Vector3() : this.wish(); this.tried = d.lengthSq() > 0.04;
     const run = k.has('ShiftLeft') || k.has('ShiftRight') ? 1.8 : 1; this.p.vel.lerp(d.multiplyScalar((L.speed ?? 6) * run), 1 - Math.exp(-dt * 10));
