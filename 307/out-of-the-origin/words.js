@@ -72,6 +72,8 @@ export const WORDS = {
   'singular values': { ch: 18, sec: '8.6', idea: 'svd', felt: 'You read the two stretches right off the finished oval.', def: ['The square roots of the eigenvalues of AᵀA. A turns the unit circle into an ellipse, and these are the lengths of its half-axes.'], ask: 'The half-axes of the ellipse that A makes from the unit circle.' },
   'singular value decomposition': { ch: 18, sec: '8.6', idea: 'svd', felt: 'Turn, stretch, turn. You could make anything the furnace could.', def: ['Every matrix is A = UΣVᵀ: rotate or reflect, stretch along perpendicular axes, rotate or reflect again.'], ask: 'Every matrix is a turn, then a stretch, then another turn.' },
 };
+// What makes this game this game; main.js is shared with the 308 game.
+export const GAME = { key: 'out-of-the-origin-1', gate: 8, sec: 'Section', renamed: { 'leading 1': 'pivot' }, acts: [['Act one: the core', 1, 8], ['Act two: the far country', 9, 19]] };
 export const CHAPTERS = [
   { id: 1, name: 'The Origin', tag: 'Span, independence, basis', cls: './levels/ch1.js' },
   { id: 2, name: 'The Bridge Builder', tag: 'Systems of equations', cls: './levels/ch2.js' },

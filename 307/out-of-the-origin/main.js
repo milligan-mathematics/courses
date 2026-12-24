@@ -1,14 +1,14 @@
 // The game shell: screens, HUD, saving, and moving between chapters.
 import { Engine, toHTML, THREE } from './engine.js';
 import { Sound } from './audio.js';
-import { WORDS, CHAPTERS } from './words.js';
+import { WORDS, CHAPTERS, GAME } from './words.js';
 import { Board } from './board.js';
 
-const $ = id => document.getElementById(id), KEY = 'out-of-the-origin-1', BASE = document.body.dataset.base ?? '';
+const $ = id => document.getElementById(id), KEY = GAME.key, BASE = document.body.dataset.base ?? '';
 const save = Object.assign({ done: [], words: [], sound: true, sens: 1, invert: false, gentle: false, all: false, stars: {} }, read());
 function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private window: play without saving */ } }
-const total = Object.keys(WORDS).length, touch = matchMedia('(pointer: coarse)').matches;
+const built = c => !CHAPTERS.find(x => x.id === c)?.soon, total = Object.values(WORDS).filter(w => built(w.ch)).length, touch = matchMedia('(pointer: coarse)').matches;
 
 const ui = {
   html: t => typeof t === 'string' && t.startsWith('<') ? t : toHTML(t),
@@ -20,7 +20,7 @@ const ui = {
   say(t, { hold = 0, now = true } = {}) { if (now) { this.queue = []; this.until = 0; } for (const x of Array.isArray(t) && t.every(y => typeof y === 'string' || Array.isArray(y)) && t.some(Array.isArray) ? t : [t]) this.queue.push([x, hold]); },
   tick(dt) {
     this.until -= dt; if (this.until > 0) return;
-    if (this.queue.length) { const [x, hold] = this.queue.shift(), h = this.html(x); $('say').innerHTML = h; $('say').hidden = false; this.until = hold + Math.max(3.4, h.replace(/<[^>]+>/g, ' ').split(/\s+/).length * 0.36); }
+    if (this.queue.length) { const [x, hold] = this.queue.shift(), h = this.html(x); $('say').innerHTML = h; $('say').hidden = false; $('read').style.setProperty('--say', $('say').offsetHeight + 'px'); this.until = hold + Math.max(3.4, h.replace(/<[^>]+>/g, ' ').split(/\s+/).length * 0.36); }
     else $('say').hidden = true;
   },
   prompt(t) { if (t !== this.lastPrompt) { this.lastPrompt = t; $('prompt').innerHTML = t; $('prompt').hidden = !t; } },
@@ -50,7 +50,7 @@ const game = window.game = {
   },
   complete(n) { if (!save.done.includes(n)) save.done.push(n); store(); },
   finish(n) { // called by a chapter when its last gate opens
-    this.complete(n); sound.win(); const to = n < 8 ? n + 1 : CHAPTERS.find(c => c.id > n && !save.done.includes(c.id))?.id; if (to) this.go(to); else this.menu('chapters');
+    this.complete(n); sound.win(); const to = n < GAME.gate ? n + 1 : CHAPTERS.find(c => c.id > n && !c.soon && !save.done.includes(c.id))?.id; if (to) this.go(to); else this.menu('chapters');
   },
   // Practice mode
   progress(L) { board.page('practice', true); const c = CHAPTERS[this.chapter - 1] ?? CHAPTERS[0]; $('chap').textContent = `${c.id}. ${c.name}, practice (${TIER[L.tier]}): ${L.T.k} of ${L.T.of}`; },
@@ -64,11 +64,11 @@ const game = window.game = {
   resume() { show(null); if (!this.chapter) { show('title'); return; } engine.paused = false; engine.keys.clear(); sound.hush(false); engine.lock(); $('view').focus(); },
 };
 const TIER = ['', 'easy', 'medium', 'hard'], stars = s => '★'.repeat(s) + '☆'.repeat(3 - s), plural = (n, a, b = a + 's') => `${n || 'No'} ${n === 1 ? a : b}`;
-save.words = [...new Set(save.words.map(w => w === 'leading 1' ? 'pivot' : w))]; // renamed 2026-12-24
+save.words = [...new Set(save.words.map(w => GAME.renamed?.[w] ?? w))];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function show(id) { for (const s of ['title', 'menu']) $(s).hidden = s !== id; if (id) { const f = $(id).querySelector('button.go, button'); f?.focus({ preventScroll: true }); } }
 function count() { $('wordbtn').innerHTML = `Field guide <b>${save.words.length}</b>`; }
-const open = n => save.all || n === 1 || save.done.includes(n) || save.done.includes(n - 1) || (n > 9 && save.done.includes(8));
+const open = n => built(n) && (save.all || n === 1 || save.done.includes(n) || save.done.includes(n - 1) || (n > GAME.gate + 1 && save.done.includes(GAME.gate)));
 
 function pauseMenu() {
   $('menu').innerHTML = `<div class="sheet narrow"><h2>Paused</h2><div class="stack"><button class="go" data-a="resume">Keep going</button><button data-a="restart">Restart this chapter</button><button data-a="chapters">Chapters</button><button data-a="words">Field guide</button></div>
@@ -78,14 +78,14 @@ function pauseMenu() {
   show('menu');
 }
 function chapterMenu() {
-  const total = Object.values(save.stars).reduce((a, b) => a + b, 0), max = CHAPTERS.filter(c => !c.solo).length * 9;
-  const card = c => { const ok = open(c.id), pr = save.all || save.done.includes(c.id); return `<div class="chap ${save.done.includes(c.id) ? 'done' : ''}"><button data-ch="${c.id}" ${ok ? '' : 'disabled'}><span>${c.id}</span><b>${c.name}</b><small>${ok ? c.tag : c.id > 8 ? 'Finish chapter 8 first' : 'Finish the chapter before this one'}</small></button>${c.solo ? '' : `<div class="tiers" role="group" aria-label="Practice ${c.name}">${[1, 2, 3].map(t => `<button data-ch="${c.id}" data-t="${t}" ${pr ? '' : 'disabled'}>${TIER[t]}<i aria-label="${save.stars[`${c.id}-${t}`] ?? 0} of 3 stars">${stars(save.stars[`${c.id}-${t}`] ?? 0)}</i></button>`).join('')}</div>`}</div>`; };
-  $('menu').innerHTML = `<div class="sheet wide"><h2>Chapters</h2><p>Finish a chapter to open its practice puzzles. They are different every time. You have ${total} of ${max} stars.</p><h3>Act one: the core</h3><div class="chaps">${CHAPTERS.filter(c => c.id <= 8).map(card).join('')}</div>${CHAPTERS.length > 8 ? `<h3>Act two: the far country</h3><div class="chaps">${CHAPTERS.filter(c => c.id > 8).map(card).join('')}</div>` : ''}
+  const total = Object.values(save.stars).reduce((a, b) => a + b, 0), max = CHAPTERS.filter(c => !c.solo && !c.soon).length * 9;
+  const card = c => { const ok = open(c.id), pr = save.all || save.done.includes(c.id); return `<div class="chap ${save.done.includes(c.id) ? 'done' : ''}"><button data-ch="${c.id}" ${ok ? '' : 'disabled'}><span>${c.id}</span><b>${c.name}</b><small>${ok ? c.tag : c.soon ? 'Being built' : c.id > GAME.gate ? `Finish chapter ${GAME.gate} first` : 'Finish the chapter before this one'}</small></button>${c.solo || c.soon ? '' : `<div class="tiers" role="group" aria-label="Practice ${c.name}">${[1, 2, 3].map(t => `<button data-ch="${c.id}" data-t="${t}" ${pr ? '' : 'disabled'}>${TIER[t]}<i aria-label="${save.stars[`${c.id}-${t}`] ?? 0} of 3 stars">${stars(save.stars[`${c.id}-${t}`] ?? 0)}</i></button>`).join('')}</div>`}</div>`; };
+  $('menu').innerHTML = `<div class="sheet wide"><h2>Chapters</h2><p>Finish a chapter to open its practice puzzles. They are different every time. You have ${total} of ${max} stars.</p>${GAME.acts.map(([t, a, b]) => `<h3>${t}</h3><div class="chaps">${CHAPTERS.filter(c => c.id >= a && c.id <= b).map(card).join('')}</div>`).join('')}
     <label><input type="checkbox" id="s-all" ${save.all ? 'checked' : ''}> Open every chapter (for teachers, or if you're coming back on another computer)</label><div class="row"><button data-a="back">Back</button><button data-a="reset" class="quiet">Erase my progress</button></div></div>`;
   $('s-all').onchange = e => { save.all = e.target.checked; store(); chapterMenu(); }; show('menu');
 }
 function wordMenu() {
-  const by = CHAPTERS.filter(c => Object.values(WORDS).some(w => w.ch === c.id)).map(c => { const ws = Object.entries(WORDS).filter(([, w]) => w.ch === c.id); return `<section><h3>${c.id}. ${c.name}</h3>${ws.map(([id, w]) => save.words.includes(id) || save.all ? `<details><summary>${id}</summary><p>${toHTML(w.def)}</p><p class="felt">${toHTML(w.felt)}</p><p class="more">Section ${w.sec} &nbsp;·&nbsp; <a href="${BASE}/graph/#idea/${w.idea}" target="_blank" rel="noopener">See it in the concept graph</a></p></details>` : '<p class="blank">Not found yet</p>').join('')}</section>`; }).join('');
+  const by = CHAPTERS.filter(c => !c.soon && Object.values(WORDS).some(w => w.ch === c.id)).map(c => { const ws = Object.entries(WORDS).filter(([, w]) => w.ch === c.id); return `<section><h3>${c.id}. ${c.name}</h3>${ws.map(([id, w]) => save.words.includes(id) || save.all ? `<details><summary>${id}</summary><p>${toHTML(w.def)}</p><p class="felt">${toHTML(w.felt)}</p><p class="more">${GAME.sec} ${w.sec} &nbsp;·&nbsp; <a href="${BASE}/graph/#idea/${w.idea}" target="_blank" rel="noopener">See it in the concept graph</a></p></details>` : '<p class="blank">Not found yet</p>').join('')}</section>`; }).join('');
   $('menu').innerHTML = `<div class="sheet wide"><h2>Field guide</h2><p>${save.words.length} of ${total} words found. Each one is something you did first and named second.</p><div class="guide">${by}</div><div class="row"><button class="go" data-a="back">Back</button></div></div>`; show('menu');
 }
 $('menu').addEventListener('click', e => {
@@ -94,10 +94,10 @@ $('menu').addEventListener('click', e => {
   if (a === 'reset') { if (b.dataset.sure) { save.done = []; save.words = []; save.stars = {}; save.all = false; store(); count(); chapterMenu(); } else { b.dataset.sure = 1; b.textContent = 'Click again to erase everything'; } }
 });
 const board = game.board = new Board(game);
-const next = () => CHAPTERS.find(c => !save.done.includes(c.id))?.id ?? CHAPTERS.length;
+const next = () => CHAPTERS.find(c => !c.soon && !save.done.includes(c.id))?.id ?? CHAPTERS.filter(c => !c.soon).pop().id;
 if (engine) {
   Object.assign(engine, { sens: save.sens, invert: save.invert, gentle: save.gentle });
-  $('play').textContent = save.done.length ? `Continue: chapter ${next()}` : 'Wake up';
+  $('play').textContent = save.done.length ? `Continue: chapter ${next()}` : GAME.begin ?? 'Wake up';
   $('play').onclick = () => { sound.start(); engine.lock(); game.go(next()); }; $('titlechaps').onclick = () => game.menu('chapters');
   $('wordbtn').onclick = () => game.menu('words'); $('menubtn').onclick = () => game.menu('pause'); $('hintbtn').onclick = () => ui.hint();
   engine.onLockLost = () => { if (!engine.paused && !game.busy) game.menu('pause'); };
