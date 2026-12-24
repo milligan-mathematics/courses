@@ -15,6 +15,14 @@ arguments with cracks in them to find, and self-checks.
 
 Nothing on these pages answers an assigned problem for you.
 
+<div class="resource-grid">
+    <a href="every-move-is-a-room/" class="resource-card">
+        <h4>Every Move Is a Room</h4>
+        <div class="resource-meta">Game</div>
+        <p class="resource-desc">Walk around inside a group. Every element is a room, every generator is a door, and the words of modern algebra are things you do: subgroups, cosets, cycles, Lagrange's theorem and more. New chapters are on the way.</p>
+    </a>
+</div>
+
 
 ## Chapter 1 · Preliminaries
 

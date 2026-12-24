@@ -1,0 +1,51 @@
+---
+layout: null
+title: "Every Move Is a Room"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Every Move Is a Room - Milligan Mathematics</title>
+<meta name="description" content="A first-person game about abstract algebra: groups you can walk through, from symmetries to quotients and rings.">
+<meta name="theme-color" content="#05060f">
+<link rel="stylesheet" href="game.css?v={{ site.time | date: '%s' }}">
+</head>
+<body data-base="{{ site.baseurl }}">
+<canvas id="view" tabindex="0" aria-label="The game world, seen in first person"></canvas>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="task"><p id="chap"></p><p id="goal" aria-live="polite"></p><p id="hint" hidden></p></div>
+    <div class="btns"><button type="button" id="hintbtn">Hint</button><button type="button" id="boardbtn">Board</button><button type="button" id="wordbtn">Field guide</button><button type="button" id="menubtn">Menu</button></div>
+  </div>
+  <div id="cross" aria-hidden="true"></div>
+  <p id="prompt" hidden></p>
+  <div id="read" hidden></div>
+  <div id="extra" hidden></div>
+  <canvas id="map" width="360" height="360" hidden aria-hidden="true"></canvas>
+  <p id="say" hidden aria-live="polite"></p>
+  <aside id="card" hidden aria-live="polite"></aside>
+  <div id="pads"><button type="button" id="btnQ" hidden aria-label="Undo or take away">Q</button><button type="button" id="btnE" aria-label="Use">E</button></div>
+</div>
+<section id="board" hidden aria-label="Whiteboard"></section>
+<div id="plate" aria-hidden="true"></div>
+
+<section id="title" hidden>
+  <div>
+    <h1>Every Move Is a Room</h1>
+    <p class="sub">A group is a place. Come in and walk around.</p>
+    <p>Walk through modern algebra, and learn its words by using them. Eighteen chapters in two acts, with fresh practice puzzles for almost every one.</p>
+    <div class="row"><button type="button" class="go" id="play">Come in</button><button type="button" id="titlechaps">Chapters</button></div>
+    <p class="small">Best on a computer, with sound. Five to ten minutes a chapter, and it saves as you go. Built with AI (Claude) for MATH 308.<br><a href="{{ site.baseurl }}/308/">Back to MATH 308</a></p>
+  </div>
+</section>
+<section id="menu" hidden aria-label="Menu"></section>
+<div id="fade"></div>
+<p id="lost" class="oops" hidden>The picture stopped. It should come back in a moment. If it doesn't, reload the page. Your finished chapters are saved.</p>
+<p id="nogl" class="oops" hidden>This browser can't draw 3D pictures, which this game needs. Try Chrome, Edge, Firefox or Safari on a computer. <a href="{{ site.baseurl }}/308/">Back to MATH 308</a></p>
+<noscript><p class="oops">This game needs JavaScript.</p></noscript>
+<script type="module" src="main.js?v={{ site.time | date: '%s' }}"></script>
+</body>
+</html>
