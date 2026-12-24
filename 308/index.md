@@ -19,7 +19,7 @@ Nothing on these pages answers an assigned problem for you.
     <a href="every-move-is-a-room/" class="resource-card">
         <h4>Every Move Is a Room</h4>
         <div class="resource-meta">Game</div>
-        <p class="resource-desc">Walk around inside a group. Every element is a room, every generator is a door, and the words of modern algebra are things you do: subgroups, cosets, cycles, isomorphisms, factor groups and more. New chapters are on the way.</p>
+        <p class="resource-desc">Walk around inside a group, where every element is a room and every generator is a door. A first-person puzzle game with 18 chapters and endless practice puzzles, from the symmetries of a triangle to cosets, homomorphisms, wallpaper patterns and rings.</p>
     </a>
 </div>
 

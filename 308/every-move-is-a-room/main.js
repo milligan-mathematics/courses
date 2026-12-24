@@ -20,7 +20,7 @@ const ui = {
   say(t, { hold = 0, now = true } = {}) { if (now) { this.queue = []; this.until = 0; } for (const x of Array.isArray(t) && t.every(y => typeof y === 'string' || Array.isArray(y)) && t.some(Array.isArray) ? t : [t]) this.queue.push([x, hold]); },
   tick(dt) {
     this.until -= dt; if (this.until > 0) return;
-    if (this.queue.length) { const [x, hold] = this.queue.shift(), h = this.html(x); $('say').innerHTML = h; $('say').hidden = false; this.until = hold + Math.max(3.4, h.replace(/<[^>]+>/g, ' ').split(/\s+/).length * 0.36); }
+    if (this.queue.length) { const [x, hold] = this.queue.shift(), h = this.html(x); $('say').innerHTML = h; $('say').hidden = false; $('read').style.setProperty('--say', $('say').offsetHeight + 'px'); this.until = hold + Math.max(3.4, h.replace(/<[^>]+>/g, ' ').split(/\s+/).length * 0.36); }
     else $('say').hidden = true;
   },
   prompt(t) { if (t !== this.lastPrompt) { this.lastPrompt = t; $('prompt').innerHTML = t; $('prompt').hidden = !t; } },
