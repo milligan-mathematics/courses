@@ -69,6 +69,7 @@ export function wordGate(L, { center, yaw = 0, ask, options, done }) {
     arches.forEach((a, i) => { a.veil.material.opacity = a.shut ? 0.03 : 0.16 + 0.06 * Math.sin(t * 2 + i); });
     if (!shown && L.p.pos.distanceTo(G.position) < 30) { shown = true; L.ui.read(q); }
     if (busy) return;
+    if (L.flight) { const f = L.p.pos.clone().sub(G.position), h = Math.hypot(f.x, f.z); if (h < 16 && Math.abs(f.y) < 14) L.p.pos.y -= f.y * (1 - Math.exp(-dt * 2.4 * (1 - h / 18))); } // when flying, settle onto the arches' level on the way in
     for (const a of arches) {
       a.g.getWorldPosition(c); const d = L.p.pos.clone().sub(c);
       if (Math.hypot(d.x, d.z) > 1.05 || d.y < -1.8 || d.y > 3.2 || a.shut) continue;
