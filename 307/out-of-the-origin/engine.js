@@ -60,6 +60,25 @@ function layout(ctx, tokens, size, maxW) {
   });
 }
 
+function paintLine(ctx, l, x, cy, s) { // one laid-out line of text and matrices, starting at x and centered on cy
+  for (const it of l.items) {
+    if (it.m) {
+      const h = it.h, x0 = x + s * 0.12, x1 = x + it.w - s * 0.12, k = s * 0.16;
+      ctx.lineWidth = s * 0.07; ctx.beginPath();
+      ctx.moveTo(x0 + k, cy - h / 2); ctx.lineTo(x0, cy - h / 2); ctx.lineTo(x0, cy + h / 2); ctx.lineTo(x0 + k, cy + h / 2);
+      ctx.moveTo(x1 - k, cy - h / 2); ctx.lineTo(x1, cy - h / 2); ctx.lineTo(x1, cy + h / 2); ctx.lineTo(x1 - k, cy + h / 2); ctx.stroke();
+      ctx.font = `600 ${s * 0.92}px ${FONT}`; ctx.textAlign = 'center';
+      it.m.forEach((r, i) => { let cx = x + s * 0.45; r.forEach((v, j) => { ctx.fillText(cell(v), cx + it.cols[j] / 2, cy + (i - (it.m.length - 1) / 2) * s * 1.12 + s * 0.05); cx += it.cols[j] + s * 0.55; }); });
+    } else {
+      ctx.font = `${it.bold ? 800 : 500} ${s}px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText(it.t, x, cy + s * 0.05);
+    }
+    x += it.w;
+  }
+}
+// Left-aligned text for the whiteboard.
+export function measureText(ctx, tokens, size) { const l = layout(ctx, tokens, size, 1e9); return [Math.max(...l.map(q => q.w)), l.reduce((a, q) => a + q.h, 0)]; }
+export function drawText(ctx, tokens, x, y, size, color) { ctx.save(); ctx.fillStyle = ctx.strokeStyle = color; ctx.textBaseline = 'middle'; for (const l of layout(ctx, tokens, size, 1e9)) { paintLine(ctx, l, x, y + l.h / 2, size); y += l.h; } ctx.restore(); }
+
 // A sign. `width` is in meters; the height follows from the text. Returns a Mesh, or a Sprite when billboard is set.
 export function sign(tokens, { size = 0.32, maxW = 6, color = '#f4f1ea', bg = 'rgba(10,13,28,0.82)', edge = null, billboard = false, pad = 0.55, px = 96, depthTest = true } = {}) {
   const s = Math.min(px, 96), scale = s / size, cv = document.createElement('canvas'), ctx = cv.getContext('2d');
@@ -71,20 +90,7 @@ export function sign(tokens, { size = 0.32, maxW = 6, color = '#f4f1ea', bg = 'r
   ctx.fillStyle = ctx.strokeStyle = color; ctx.textBaseline = 'middle';
   let y = p * 0.8;
   for (const l of lines) {
-    let x = (W - l.w) / 2; const cy = y + l.h / 2;
-    for (const it of l.items) {
-      if (it.m) {
-        const h = it.h, x0 = x + s * 0.12, x1 = x + it.w - s * 0.12, k = s * 0.16;
-        ctx.lineWidth = s * 0.07; ctx.beginPath();
-        ctx.moveTo(x0 + k, cy - h / 2); ctx.lineTo(x0, cy - h / 2); ctx.lineTo(x0, cy + h / 2); ctx.lineTo(x0 + k, cy + h / 2);
-        ctx.moveTo(x1 - k, cy - h / 2); ctx.lineTo(x1, cy - h / 2); ctx.lineTo(x1, cy + h / 2); ctx.lineTo(x1 - k, cy + h / 2); ctx.stroke();
-        ctx.font = `600 ${s * 0.92}px ${FONT}`; ctx.textAlign = 'center';
-        it.m.forEach((r, i) => { let cx = x + s * 0.45; r.forEach((v, j) => { ctx.fillText(cell(v), cx + it.cols[j] / 2, cy + (i - (it.m.length - 1) / 2) * s * 1.12 + s * 0.05); cx += it.cols[j] + s * 0.55; }); });
-      } else {
-        ctx.font = `${it.bold ? 800 : 500} ${s}px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText(it.t, x, cy + s * 0.05);
-      }
-      x += it.w;
-    }
+    paintLine(ctx, l, (W - l.w) / 2, y + l.h / 2, s);
     y += l.h;
   }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;

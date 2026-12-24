@@ -2,6 +2,7 @@
 import { Engine, toHTML, THREE } from './engine.js';
 import { Sound } from './audio.js';
 import { WORDS, CHAPTERS } from './words.js';
+import { Board } from './board.js';
 
 const $ = id => document.getElementById(id), KEY = 'out-of-the-origin-1', BASE = document.body.dataset.base ?? '';
 const save = Object.assign({ done: [], words: [], sound: true, sens: 1, invert: false, gentle: false, all: false, stars: {} }, read());
@@ -43,7 +44,7 @@ const game = window.game = {
   async go(n, tier = 0) {
     if (this.busy) return; this.busy = true; const ch = CHAPTERS[n - 1]; $('fade').classList.add('on'); await sleep(500);
     show(null); ui.clear(); ui.cards = []; ui.flip(); this.seen.clear(); $('hud').hidden = false;
-    const { default: L } = await import(ch.cls); await document.fonts.ready; this.tier = tier; const level = new L(this); this.chapter = n; engine.setLevel(level); sound.start(); sound.ambient(level.chord);
+    const { default: L } = await import(ch.cls); await document.fonts.ready; this.tier = tier; const level = new L(this); this.chapter = n; board.page(tier ? 'practice' : n, !!tier); engine.setLevel(level); sound.start(); sound.ambient(level.chord);
     $('chap').textContent = `${n}. ${ch.name}`; $('plate').innerHTML = `<span>${tier ? `Practice: ${TIER[tier]}` : `Chapter ${n}`}</span>${ch.name}<small>${tier ? 'Five puzzles' : ch.tag}</small>`; $('plate').classList.remove('run'); void $('plate').offsetWidth; $('plate').classList.add('run');
     engine.keys.clear(); engine.paused = false; engine.render(); level.begin(); $('fade').classList.remove('on'); this.busy = false;
   },
@@ -52,7 +53,7 @@ const game = window.game = {
     this.complete(n); sound.win(); const to = n < 8 ? n + 1 : CHAPTERS.find(c => c.id > n && !save.done.includes(c.id))?.id; if (to) this.go(to); else this.menu('chapters');
   },
   // Practice mode
-  progress(L) { const c = CHAPTERS[this.chapter - 1] ?? CHAPTERS[0]; $('chap').textContent = `${c.id}. ${c.name}, practice (${TIER[L.tier]}): ${L.T.k} of ${L.T.of}`; },
+  progress(L) { board.page('practice', true); const c = CHAPTERS[this.chapter - 1] ?? CHAPTERS[0]; $('chap').textContent = `${c.id}. ${c.name}, practice (${TIER[L.tier]}): ${L.T.k} of ${L.T.of}`; },
   async blink(fn) { $('fade').classList.add('on', 'quick'); await sleep(this.fast ? 5 : 260); fn(); $('fade').classList.remove('on'); setTimeout(() => $('fade').classList.remove('quick'), 300); },
   practiced(L) {
     const n = this.chapter, t = L.tier, off = L.T.slips + L.T.hints, s = off === 0 ? 3 : off <= 3 ? 2 : 1, key = `${n}-${t}`; save.stars[key] = Math.max(save.stars[key] ?? 0, s); store(); sound.win(); engine.paused = true; engine.unlock(); sound.hush(true); this.result = { n, t, s };
@@ -63,6 +64,7 @@ const game = window.game = {
   resume() { show(null); if (!this.chapter) { show('title'); return; } engine.paused = false; engine.keys.clear(); sound.hush(false); engine.lock(); $('view').focus(); },
 };
 const TIER = ['', 'easy', 'medium', 'hard'], stars = s => '★'.repeat(s) + '☆'.repeat(3 - s), plural = (n, a, b = a + 's') => `${n || 'No'} ${n === 1 ? a : b}`;
+save.words = [...new Set(save.words.map(w => w === 'leading 1' ? 'pivot' : w))]; // renamed 2026-12-24
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function show(id) { for (const s of ['title', 'menu']) $(s).hidden = s !== id; if (id) { const f = $(id).querySelector('button.go, button'); f?.focus({ preventScroll: true }); } }
 function count() { $('wordbtn').innerHTML = `Field guide <b>${save.words.length}</b>`; }
@@ -70,7 +72,7 @@ const open = n => save.all || n === 1 || save.done.includes(n) || save.done.incl
 
 function pauseMenu() {
   $('menu').innerHTML = `<div class="sheet narrow"><h2>Paused</h2><div class="stack"><button class="go" data-a="resume">Keep going</button><button data-a="restart">Restart this chapter</button><button data-a="chapters">Chapters</button><button data-a="words">Field guide</button></div>
-    <h3>Controls</h3><p class="keys">${touch ? 'Drag on the left side to move and on the right side to look. Tap the round buttons to use things.' : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp; <kbd>Shift</kbd> faster &nbsp; mouse or arrow keys look<br><kbd>E</kbd> or click: use &nbsp; <kbd>Q</kbd> undo or take away (hold either one to keep going)<br><kbd>H</kbd> hint &nbsp; <kbd>L</kbd> field guide &nbsp; <kbd>M</kbd> sound &nbsp; <kbd>Esc</kbd> pause'}</p>
+    <h3>Controls</h3><p class="keys">${touch ? 'Drag on the left side to move and on the right side to look. Tap the round buttons to use things.' : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp; <kbd>Shift</kbd> faster &nbsp; mouse or arrow keys look<br><kbd>E</kbd> or click: use &nbsp; <kbd>Q</kbd> undo or take away (hold either one to keep going)<br><kbd>B</kbd> whiteboard &nbsp; <kbd>H</kbd> hint &nbsp; <kbd>L</kbd> field guide &nbsp; <kbd>M</kbd> sound &nbsp; <kbd>Esc</kbd> pause'}</p>
     <h3>Settings</h3><label><input type="checkbox" id="s-sound" ${save.sound ? 'checked' : ''}> Sound</label><label><input type="checkbox" id="s-gentle" ${save.gentle ? 'checked' : ''}> Gentle motion (fewer camera effects)</label><label><input type="checkbox" id="s-inv" ${save.invert ? 'checked' : ''}> Flip up and down when looking</label><label>Look speed <input type="range" id="s-sens" min="0.4" max="2.2" step="0.1" value="${save.sens}"></label></div>`;
   $('s-sound').onchange = e => { save.sound = sound.toggle(e.target.checked); store(); }; $('s-gentle').onchange = e => { save.gentle = engine.gentle = e.target.checked; store(); }; $('s-inv').onchange = e => { save.invert = engine.invert = e.target.checked; store(); }; $('s-sens').oninput = e => { save.sens = engine.sens = +e.target.value; store(); };
   show('menu');
@@ -91,6 +93,7 @@ $('menu').addEventListener('click', e => {
   const a = b.dataset.a; if (a === 'resume' || a === 'back') { if (engine.level?.T?.done && game.result) { game.result = null; game.go(game.chapter); } else game.resume(); } if (a === 'restart') { engine.lock(); game.go(game.chapter, game.tier); } if (a === 'chapters') chapterMenu(); if (a === 'words') wordMenu();
   if (a === 'reset') { if (b.dataset.sure) { save.done = []; save.words = []; save.stars = {}; save.all = false; store(); count(); chapterMenu(); } else { b.dataset.sure = 1; b.textContent = 'Click again to erase everything'; } }
 });
+const board = game.board = new Board(game);
 const next = () => CHAPTERS.find(c => !save.done.includes(c.id))?.id ?? CHAPTERS.length;
 if (engine) {
   Object.assign(engine, { sens: save.sens, invert: save.invert, gentle: save.gentle });
@@ -99,16 +102,18 @@ if (engine) {
   $('wordbtn').onclick = () => game.menu('words'); $('menubtn').onclick = () => game.menu('pause'); $('hintbtn').onclick = () => ui.hint();
   engine.onLockLost = () => { if (!engine.paused && !game.busy) game.menu('pause'); };
   const use = q => { const t = engine.target; if (!t || engine.paused) return; const f = q ? t.actQ : t.act; if (f) f.call(t); };
+  $('boardbtn').onclick = () => board.open();
   engine.onAction = (k) => {
+    if (board.isOpen) { if (k === 'Escape' || k === 'b') board.close(); return; }
     if (k === 'Escape' || k === 'p') { if (game.busy) return; if (!engine.paused) game.menu('pause'); else if (game.chapter && !$('menu').hidden) game.resume(); return; }
     if (k === 'm') { save.sound = sound.toggle(); store(); return; }
     if (engine.paused) return;
-    if (k === 'e' || k === 'click') use(false); else if (k === 'q') use(true); else if (k === 'h') ui.hint(); else if (k === 'l' || k === 'Tab') game.menu('words'); else if (k === 'Enter') ui.nextCard();
+    if (k === 'e' || k === 'click') use(false); else if (k === 'q') use(true); else if (k === 'b') board.open(); else if (k === 'h') ui.hint(); else if (k === 'l' || k === 'Tab') game.menu('words'); else if (k === 'Enter') ui.nextCard();
   };
   $('btnE').onclick = () => use(false); $('btnQ').onclick = () => use(true);
   // Holding E or Q keeps turning a dial: anything that has both an E and a Q action, as long as you stay on it.
   const hold = { q: null, it: null, t: 0 }, pad = new Set(); for (const [b, k] of [['btnE', 'KeyE'], ['btnQ', 'KeyQ']]) { $(b).addEventListener('pointerdown', () => pad.add(k)); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $(b).addEventListener(ev, () => pad.delete(k)); }
-  setInterval(() => { const down = k => engine.keys.has(k) || pad.has(k), q = down('KeyE') ? 'e' : down('KeyQ') ? 'q' : null, it = engine.target; if (engine.paused || !q || !it?.act || !it.actQ || it !== hold.it || q !== hold.q) { Object.assign(hold, { q, it, t: 0 }); return; } if (++hold.t > 5) use(q === 'q'); }, 110); if (touch) document.body.classList.add('touch');
+  setInterval(() => { const down = k => engine.keys.has(k) || pad.has(k), q = down('KeyE') ? 'e' : down('KeyQ') ? 'q' : null, it = engine.target; if (engine.paused || !q || !it?.act || !it.actQ || it.once || it !== hold.it || q !== hold.q) { Object.assign(hold, { q, it, t: 0 }); return; } if (++hold.t > 5) use(q === 'q'); }, 110); if (touch) document.body.classList.add('touch');
   let last = performance.now(); setInterval(() => { // HUD at 10 frames a second; the picture has its own loop
     const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; if (engine.paused) return; ui.tick(dt);
     if (ui.cards.length) { ui.shownFor += dt; $('card').classList.toggle('small', ui.shownFor > 14); if (ui.shownFor > (ui.cards.length > 1 ? 14 : 40)) ui.nextCard(); } // a card folds down to its word, then leaves
