@@ -1,8 +1,26 @@
 // Chapter 1. The player can only move inside the span of the vectors they carry.
-import { Level, THREE, COL, css, M, wordGate } from '../common.js';
+import { Level, THREE, COL, css, M, wordGate, planeGrid, stone, pedestal, pick, int, shuffle, cross, combo, det3, onPlane } from '../common.js';
 import { Arrow, grid, glow, sign, tube, col, num, dots } from '../engine.js';
 
 const U = 3, V = { u: [2, 1, 0], v: [-1, 2, 0], w: [1, 0, 2] };
+const len = a => Math.hypot(...a), big = a => Math.max(...a.map(Math.abs)), W = 1.7, Q = a => M(a[0], a[1], a[2], W);
+// Practice puzzles. A walkable plane is spanned by u and v; its normal can't lean too far.
+function plane(r, tier) { for (;;) { const v = () => [int(r, -2, 2), int(r, -2, 2), int(r, -2, 2)], a = v(), b = v(), n = cross(a, b); if (len(n) < 1.9 || Math.abs(n[2]) < 0.68 * len(n) || len(a) > 3.2 || len(b) > 3.2) continue; if (tier === 1 && a.concat(b).filter(x => x === 0).length < 2) continue; if (tier > 1 && n[0] === 0 && n[1] === 0) continue; return [a, b]; } }
+const inside = (r, a, b, m) => { for (;;) { const c = [int(r, -m, m), int(r, -m, m)], x = combo([a, b], c); if (c[0] && c[1] && big(x) <= 7) return { x, c }; } };
+const outside = (r, a, b, m) => { for (;;) { const { x } = inside(r, a, b, m), i = int(r, 0, 2), y = x.slice(); y[i] += pick(r, [-2, -1, 1, 2]); if (len(y) > 1 && big(y) <= 7 && Math.abs(det3(a, b, y)) > 0) return y; } };
+export function gen(tier, r, k) {
+  const kind = (tier === 1 ? ['opens', 'lose', 'opens', 'lose', 'in'] : ['opens', 'k', 'in', 'lose', 'k'])[(k - 1) % 5], m = tier === 1 ? 1 : tier, [u, v] = plane(r, tier);
+  if (kind === 'opens') { const n = tier === 3 ? 4 : 3, opts = [{ x: outside(r, u, v, m), ok: true }]; while (opts.length < n) { const o = inside(r, u, v, m); if (!opts.some(p => p.x.join() === o.x.join())) opts.push(o); } return { kind, u, v, opts: shuffle(r, opts) }; }
+  if (kind === 'lose') { const d = outside(r, u, v, m), t = pick(r, [-1, 2, -2]), s = tier === 1 ? [u, u.map(x => x * t || 0), v] : [u, v, inside(r, u, v, m).x, d], key = tier === 1 ? v : d; if (new Set(s.map(String)).size < s.length) return gen(tier, r, k); return { kind, u, v, set: shuffle(r, s), key }; }
+  if (kind === 'in') { const yes = r() < 0.5, o = inside(r, u, v, m); return yes ? { kind, u, v, b: o.x, c: o.c } : { kind, u, v, b: outside(r, u, v, m) }; }
+  for (;;) { const o = inside(r, u, v, m), i = int(r, 0, 2), w = o.x.slice(), e = [0, 0, 0]; e[i] = 1; if (!det3(u, v, e)) continue; let start; do start = w[i] + pick(r, [-5, -4, -3, 3, 4, 5]); while (Math.abs(start) > 9); return { kind, u, v, w, i, k: w[i], start, c: o.c }; }
+}
+export function valid(p) {
+  const d = x => det3(p.u, p.v, x); if (p.kind === 'opens') return p.opts.filter(o => d(o.x)).length === 1 && p.opts.every(o => !!o.ok === !!d(o.x)); if (p.kind === 'in') return !!p.c === !d(p.b); if (p.kind === 'k') return d(p.w) === 0 && p.w[p.i] === p.k;
+  const free = p.set.filter(x => { const rest = p.set.filter(y => y !== x); return rank(rest) < rank(p.set); }); return free.length === 1 && free[0].join() === p.key.join();
+}
+const rank = vs => { const A = vs.map(v => v.slice()); let r = 0; for (let j = 0; j < 3; j++) { const i = A.findIndex((x, k) => k >= r && Math.abs(x[j]) > 1e-9); if (i < 0) continue; [A[r], A[i]] = [A[i], A[r]]; for (let k = r + 1; k < A.length; k++) { const f = A[k][j] / A[r][j]; A[k] = A[k].map((x, l) => x - f * A[r][l]); } r++; } return r; };
+const tup = v => `(${v.map(num).join(', ')})`, term = (c, n, first) => `${c < 0 ? (first ? '−' : ' − ') : first ? '' : ' + '}${Math.abs(c) === 1 ? '' : Math.abs(c)}*${n}*`, recipe = c => term(c[0], 'u', true) + term(c[1], 'v');
 const comb = (a, b, c = 0) => [0, 1, 2].map(i => a * V.u[i] + b * V.v[i] + c * V.w[i]);
 const P = a => M(a[0], a[1], a[2], U);
 
@@ -13,13 +31,45 @@ export default class extends Level {
     const d = P(V.u); this.start = { pos: M(0, 0, 0), yaw: Math.atan2(-d.x, -d.z) + 0.75, pitch: -0.08 };
     this.zero = this.add(glow(COL.white, 1.6, 0.9)); this.tag = this.add(sign(['*0*'], { size: 0.4, billboard: true, bg: null })); this.tag.position.set(0, -0.45, 0);
   }
+  // ---- practice ----
+  load(p) {
+    this.q = p; this.V = { u: p.u, v: p.v }; this.have = []; this.on = []; this.p.pos.set(0, 0, 0); this.p.yaw = 0; this.p.pitch = -0.05; this.flying = false; const carry = p.kind !== 'lose';
+    const arrow = (v, c, name) => { const a = this.add(new Arrow(c, { r: 0.055 })).set(new THREE.Vector3(), Q(v)), s = this.add(sign([`*${name}* = `, col(...v)], { size: 0.24, billboard: true, color: css(c) })); s.position.copy(Q(v)).multiplyScalar(1.12).y += 0.55; return { a, s }; };
+    this.pg = planeGrid(this, p.u, p.v, W); for (const x of [p.u, p.v]) { let a = Q(x).normalize(); for (const q of this.on) a.addScaledVector(q, -a.dot(q)); this.on.push(a.normalize()); }
+    const n = cross(p.u, p.v), lift = (x, y, h) => { const z = -(n[0] * x + n[1] * y) / n[2]; return M(x, y, z).add(new THREE.Vector3(0, h, 0)); }, ring = (i, m, R = 5) => { const a = (i - (m - 1) / 2) * 0.62; return [R * Math.sin(a), R * Math.cos(a)]; };
+    this.p.pos.copy(lift(0, -5, 0)); this.p.pitch = Math.max(-0.35, Math.min(0.35, Math.atan(-n[1] / n[2]))) - 0.08; if (carry) { arrow(p.u, COL.u, 'u'); arrow(p.v, COL.v, 'v'); this.ui.read(`You carry <span class="u"><b>u</b></span> = ${this.ui.html([col(...p.u)])} and <span class="v"><b>v</b></span> = ${this.ui.html([col(...p.v)])}<div class="sub">The glowing plane is their span.</div>`); } else this.ui.read('');
+    if (p.kind === 'opens') {
+      this.goal('Take the arrow that opens a new direction.', ['The others are combinations of *u* and *v*. Which one isn\'t?', `For each arrow, look for a and b with a*u* + b*v* equal to it. Two entries give you a and b, and the third is the check.`, `Take ${tup(p.opts.find(o => o.ok).x)}.`]);
+      p.opts.forEach((o, i) => { const [x, y] = ring(i, p.opts.length); this.floating(o.x, lift(x, y, 1.3), [COL.violet, COL.w, COL.gold, COL.red][i], it => { if (o.ok) { this.take(it); this.fly(o.x); this.solved(`Yes. ${tup(o.x)} is not a combination of *u* and *v*, so now you can reach all of ℝ³.`); } else { this.take(it); this.s.no(); this.slip(); this.say(`${tup(o.x)} = ${recipe(o.c)}. It was already in your span.`); } }); });
+    }
+    if (p.kind === 'in') {
+      const l = this.add(glow(COL.gold, 2.6, 0.95)), s = this.add(sign(['*b* = ', col(...p.b)], { size: 0.32, billboard: true })); l.position.copy(Q(p.b)); s.position.copy(l.position).y += 1.3; this.add(tube(Q(p.b), Q(p.b).setY(Q(p.b).y - 30), COL.gold, 0.02, 0.35));
+      this.goal('Is *b* in the span of *u* and *v*?', ['You need a*u* + b*v* = *b*. That is three equations in two unknowns.', 'Solve two of the equations, then check the third.', p.c ? `It is: *b* = ${recipe(p.c)}.` : 'It isn\'t. The third equation fails.']);
+      [['Yes, it is in the span', true, -0.8], ['No, it is not', false, 0.8]].forEach(([t, y, a]) => stone(this, lift(4.6 * Math.sin(a), 4.6 * Math.cos(a), 0), t, () => { if (y === !!p.c) this.solved(p.c ? `Right. *b* = ${recipe(p.c)}.` : 'Right. No amounts of *u* and *v* get there.'); else { this.s.no(); this.slip(); this.say(p.c ? 'Look again. There is a recipe for it.' : 'Look again. Try to find the recipe, and check all three entries.'); } }));
+    }
+    if (p.kind === 'k') {
+      let k = p.start; const base = p.w.slice(), ent = x => x.map((e, i) => i === p.i ? 'k' : e), tip = this.add(new Arrow(COL.w, { r: 0.08 })), lab = this.add(sign(['*w* = ', col(...ent(base))], { size: 0.26, billboard: true, color: css(COL.w) })), dir = [0, 0, 0]; dir[p.i] = 1; const lo = base.slice(), hi = base.slice(); lo[p.i] = -9; hi[p.i] = 9; this.add(tube(Q(lo), Q(hi), COL.w, 0.015, 0.4));
+      const show = () => { base[p.i] = k; tip.set(new THREE.Vector3(), Q(base)); lab.position.copy(Q(base)).y += 0.9; this.ui.read(`<span class="u"><b>u</b></span> = ${this.ui.html([col(...p.u)])} <span class="v"><b>v</b></span> = ${this.ui.html([col(...p.v)])} <span class="w"><b>w</b></span> = ${this.ui.html([col(...ent(base))])}<br>k = <span class="g"><b>${num(k)}</b></span>`); }; show();
+      this.goal('Choose k so that *u*, *v* and *w* are linearly dependent.', ['Dependent means *w* lies in the plane of *u* and *v*. Watch its tip.', 'Find a and b from the two entries you know, then use them to get k.', `a = ${num(p.c[0])} and b = ${num(p.c[1])}, so k = ${num(p.k)}.`]);
+      const at0 = lift(-2.6, 3.4, 0), g = this.add(pedestal(0x7d86ad)); g.position.copy(at0); const s = this.add(sign('k', { size: 0.4, billboard: true })); s.position.copy(at0).y += 1.7; this.item({ id: 'k', pos: at0.clone().add(new THREE.Vector3(0, 1.3, 0)), r: 3.2, label: 'k + 1', labelQ: 'k − 1', act: () => { if (k < 9) { k++; this.s.note(60 + k); show(); } }, actQ: () => { if (k > -9) { k--; this.s.note(60 + k); show(); } } });
+      stone(this, lift(2.6, 3.4, 0), 'Lock it in', () => { if (k === p.k) this.solved(`Yes. With k = ${num(k)}, *w* = ${recipe(p.c)}, so it adds nothing new.`); else { this.s.no(); this.slip(); this.say('Those three are independent: *w* sticks out of the plane.'); } }, { label: 'Say they are dependent now' });
+    }
+    if (p.kind === 'lose') {
+      const N = ['a', 'b', 'c', 'd'], C = [COL.u, COL.v, COL.w, COL.violet], A = p.set.map((x, i) => arrow(x, C[i], N[i]));
+      this.goal('Which arrow can\'t you lose? Without it, your span gets smaller.', ['One arrow is not a combination of the others. All the rest are spare.', p.set.length === 3 ? 'Two of these are multiples of each other.' : 'Three of these lie in one plane. Which one is outside it?', `It is *${N[p.set.findIndex(x => x.join() === p.key.join())]}* = ${tup(p.key)}.`]);
+      p.set.forEach((x, i) => { const [a, b] = ring(i, p.set.length, 5); stone(this, lift(a, b, 0), [`*${N[i]}* = `, col(...x)], () => { if (x.join() === p.key.join()) { this.group.attach?.(A[i].a); A[i].a.visible = A[i].s.visible = false; this.e.tween(1.6, q => { this.pg.grid.u.alpha.value = 0.75 * (1 - q); }); this.solved(`Yes. The others are all combinations of each other, but nothing replaces *${N[i]}*. Watch your world shrink without it.`); } else { this.s.no(); this.slip(); A[i].a.visible = A[i].s.visible = false; this.say(`Without *${N[i]}*, the others still reach everything it could. Here, have it back.`); this.e.wait(2.2).then(() => { if (!this.T.done) A[i].a.visible = A[i].s.visible = true; }); } }, { label: 'This one', color: 0x7d86ad, size: 0.24 }); });
+    }
+  }
+  fly() { this.flying = true; const y0 = this.p.pos.clone(); this.e.sky.u.aur.value = 0.6; this.e.tween(2.6, x => { this.p.pos.y = y0.y + 3 * Math.sin(Math.PI * x / 2); this.e.sky.u.aur.value = 0.6 + 0.8 * Math.sin(Math.PI * x); }); }
   begin() {
+    if (this.tier) { this.sky.aurora = 0.6; this.e.sky.look({ ...this.sky, mid: 0x2a2360, stars: 1 }); this.group.remove(this.tag); this.practice({ gen, load: p => this.load(p) }); return; }
     this.goal('Look around. Then try to walk.', ['Press W, A, S or D. Nothing will happen, and that is the point.']);
     this.tell('You are awake.', 'This is the origin. All of its coordinates are zero.'); this.stage = 'zero'; this.t = 0;
   }
   // Movement: project where you want to go onto the span of what you carry.
   setSpan() { this.on = []; for (const k of this.have) { let a = P(V[k]).normalize(); for (const q of this.on) a = a.addScaledVector(q, -a.dot(q)); this.on.push(a.normalize()); } }
   move(pos, d) {
+    if (this.q) { if (!this.flying) onPlane(pos, d, cross(this.q.u, this.q.v)); return; }
     const r = new THREE.Vector3(); for (const q of this.on) r.addScaledVector(q, d.dot(q)); pos.add(r);
     const far = this.have.length === 3 ? 42 : 46; if (pos.length() > far) pos.setLength(far);
   }

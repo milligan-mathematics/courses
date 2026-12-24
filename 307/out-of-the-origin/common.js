@@ -1,29 +1,66 @@
 // What every chapter shares: walking, the word gate, picking things up.
-import { THREE, COL, css, M, clamp, sign, glow, bake, merge, solid, at, glowMat, outCubic, rng } from './engine.js';
+import { THREE, COL, css, M, clamp, sign, glow, bake, merge, solid, at, glowMat, outCubic, rng, grid, dispose } from './engine.js';
 
 export class Level {
   constructor(game) {
     this.g = game; this.e = game.engine; this.ui = game.ui; this.s = game.sound; this.p = game.engine.p;
-    this.group = new THREE.Group(); this.items = []; this.tickers = [];
+    this.tier = game.tier ?? 0; this.room = null; this.group = new THREE.Group(); this.items = []; this.tickers = [];
     this.sky = { top: 0x05060f, mid: 0x141a3a, bot: 0x03040a }; this.start = { pos: new THREE.Vector3() }; this.chord = [36, 48, 55, 62];
   }
   begin() {}
-  add(...o) { this.group.add(...o); return o[0]; }
-  item(it) { this.items.push(it); return it; }
+  add(...o) { (this.room ?? this.group).add(...o); return o[0]; }
+  item(it) { it.inRoom = !!this.room; this.items.push(it); return it; }
   drop(it) { it.off = true; const i = this.items.indexOf(it); if (i >= 0) this.items.splice(i, 1); }
-  every(fn) { this.tickers.push(fn); return fn; }
+  every(fn) { fn.inRoom = !!this.room; this.tickers.push(fn); return fn; }
+  un(fn) { const i = this.tickers.indexOf(fn); if (i >= 0) this.tickers.splice(i, 1); }
   update(dt, t) { for (const f of [...this.tickers]) f(dt, t); }
   ground() { return 0; }
   ok() { return true; }
   move(pos, d) { // walk on the ground, sliding along edges
     const tr = (x, z) => { if (this.ok(x, z)) { pos.x = x; pos.z = z; return true; } return false; };
-    if (!tr(pos.x + d.x, pos.z + d.z)) { tr(pos.x + d.x, pos.z) || tr(pos.x, pos.z + d.z); }
+    if (!tr(pos.x + d.x, pos.z + d.z)) { const turn = a => tr(pos.x + d.x * Math.cos(a) - d.z * Math.sin(a), pos.z + d.x * Math.sin(a) + d.z * Math.cos(a)); turn(0.7) || turn(-0.7) || turn(1.4) || turn(-1.4); } // slide around whatever is in the way
     pos.y = this.ground(pos.x, pos.z);
   }
   learn(...ids) { ids.forEach(i => this.g.learn(i)); }
   say(t, o) { this.ui.say(t, o); }
   tell(...ms) { ms.forEach((m, i) => this.ui.say(m, { now: i === 0 })); }
   goal(t, hints = []) { this.ui.goal(t, hints); }
+
+  /* ---- practice mode: this.tier is 1, 2 or 3 (0 in the story) ----
+     practice({ gen, load }): gen(tier, r, k) returns a puzzle as plain data (r() is a random number in [0, 1), k counts from 1);
+     load(p) builds it. Call slip() for a wrong try and solved(text) when it is done; the next puzzle loads by itself.
+     Everything made with add, item and every after practice() starts belongs to the current puzzle and is cleared for the next one. */
+  practice({ gen, load, of = 5 }) { this.T = { gen, load, of, k: 0, slips: 0, hints: 0, seen: new Set(), r: rng(this.g.seed ?? (Math.random() * 2 ** 31)) }; this.puzzle(); }
+  puzzle() {
+    const T = this.T; T.k++; T.done = false; let key; for (let i = 0; i < 40; i++) { T.p = T.gen(this.tier, T.r, T.k); key = JSON.stringify(T.p); if (!T.seen.has(key)) break; } T.seen.add(key);
+    this.clearRoom(); this.g.progress(this); T.load(T.p);
+  }
+  clearRoom() { if (this.room) { this.group.remove(this.room); dispose(this.room); } this.room = new THREE.Group(); this.group.add(this.room); this.items = this.items.filter(i => !i.inRoom); this.tickers = this.tickers.filter(f => !f.inRoom); }
+  slip() { if (this.T) this.T.slips++; }
+  solved(text, wait = 3.2) {
+    const T = this.T; if (T.done) return; T.done = true; this.s.win(); if (text) this.say(text); this.goal(T.k < T.of ? 'Solved. The next one is on its way.' : 'Solved. That was the last one.');
+    this.e.wait(wait).then(() => { if (T.k < T.of) this.g.blink(() => { this.e.frozen = false; this.ui.read(''); this.puzzle(); }); else this.g.practiced(this); });
+  }
+}
+
+export const pick = (r, a) => a[Math.floor(r() * a.length)];
+export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1)); // a to b, both included
+export const shuffle = (r, a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const combo = (vs, c) => vs[0].map((_, j) => vs.reduce((s, v, i) => s + v[j] * c[i], 0));
+export const det3 = (a, b, c) => dot(cross(a, b), c);
+
+// A glowing grid on the plane through 0 spanned by a and b (math vectors in space), with a's and b's lattice lines. U is meters per unit.
+export function planeGrid(L, a, b, U, opt = {}) {
+  const X = M(...a), Y = M(...b), N = X.clone().cross(Y).normalize(), g = L.add(new THREE.Group()), gr = grid({ size: 160, unit: U, fade: 36, alpha: 0.75, floorA: 0.3, ...opt }); gr.setBasis([1, 0], [0, 1]);
+  g.matrixAutoUpdate = false; g.matrix.makeBasis(X, N, Y.negate()); g.matrixWorldNeedsUpdate = true; g.add(gr); g.grid = gr; L.every(() => gr.u.eye.value.copy(L.p.pos)); return g;
+}
+// Walk on the plane through 0 with normal n (math vector, not vertical): you go where you point, and the height follows.
+export function onPlane(pos, d, n, R = 14) { let x = pos.x + d.x, y = -(pos.z + d.z); const q = Math.hypot(x, y); if (q > R) { x *= R / q; y *= R / q; } pos.set(x, -(n[0] * x + n[1] * y) / n[2], -y); }
+// A stone you can choose by pressing E. Returns { it, g }.
+export function stone(L, pos, tokens, act, { label = 'Choose this', color = 0x9aa0b8, r = 3.4, size = 0.32 } = {}) {
+  const g = L.add(new THREE.Group()); g.position.copy(pos); g.add(new THREE.Mesh(merge([bake(at(new THREE.DodecahedronGeometry(0.75, 0), 0, 0.55, 0), color)]), solid())); const s = sign(tokens, { size, billboard: true, maxW: 5 }); s.position.y = 1.65 + s.userData.size[1] / 2; g.add(s);
+  const it = L.item({ pos: pos.clone().add(new THREE.Vector3(0, 1.1, 0)), r, label, act: () => act(o) }), o = { it, g, sign: s }; return o;
 }
 
 export function stoneArch(w = 2.6, h = 3.4, color = COL.stone, t = 0.45) {

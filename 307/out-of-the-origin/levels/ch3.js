@@ -1,10 +1,25 @@
 // Chapter 3. Drag the two axis arrows and the whole world follows: the columns of a matrix, live.
-import { Level, THREE, COL, css, M, wordGate, treeGeo, minimap, F_SHAPE, app, same } from '../common.js';
+import { Level, THREE, COL, css, M, wordGate, treeGeo, minimap, F_SHAPE, app, same, pick, int } from '../common.js';
 import { Arrow, grid, glow, glowMat, sign, col, num, rng, bake, merge, solid, at, clamp } from '../engine.js';
 
 const U = 4, det = A => A[0][0] * A[1][1] - A[0][1] * A[1][0];
 export const TARGETS = [[[2, 0], [0, 1]], [[0, -1], [1, 0]], [[0, 1], [1, 0]]];
 const m4 = A => new THREE.Matrix4().set(A[0][0], 0, -A[0][1], 0, 0, 1, 0, 0, -A[1][0], 0, A[1][1], 0, 0, 0, 0, 1);
+const LIM = 3.2, short = c => Math.hypot(...c) <= LIM && Math.hypot(...c) >= 0.9, cols = A => [0, 1].map(j => [A[0][j], A[1][j]]), I = [[1, 0], [0, 1]];
+const EASY = [[[0, -1], [1, 0]], [[0, 1], [-1, 0]], [[-1, 0], [0, 1]], [[1, 0], [0, -1]], [[-1, 0], [0, -1]], [[0, 1], [1, 0]], [[1, 1], [0, 1]], [[1, 0], [1, 1]], [[1, -1], [0, 1]], [[2, 0], [0, 1]], [[1, 0], [0, 2]], [[2, 0], [0, 2]], [[2, 1], [0, 1]], [[1, 0], [-1, 1]], [[-1, 1], [0, 1]], [[1, 1], [0, -1]], [[0, -2], [1, 0]], [[0, 1], [2, 0]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-2, 0], [0, 1]], [[1, 2], [0, 1]], [[0, -1], [-1, 0]]];
+const PAIRS = [[[1, 1], [1, 0]], [[1, 1], [0, 1]], [[1, 1], [1, -1]], [[1, 1], [2, 1]], [[1, 2], [1, 1]], [[2, 1], [0, 1]]];
+export function gen(tier, r, k) {
+  if (tier === 1) return { kind: 'shape', A: pick(r, EASY) };
+  const kind = (tier === 2 ? ['shape', 'det', 'two', 'shape', 'two'] : ['two', 'det', 'two', 'square', 'det'])[k - 1] ?? 'two', st = kind === 'square' || (tier === 2 && kind === 'two') ? 1 : 0.5, e = () => int(r, -2 / st, 2 / st) * st;
+  for (;;) {
+    const A = [[e(), e()], [e(), e()]], d = det(A); if (!cols(A).every(short) || Math.abs(d) < 0.9 || same(A, I)) continue;
+    if (kind === 'shape') return { kind, A };
+    if (kind === 'two') { const [p, q] = pick(r, tier === 2 ? PAIRS.slice(0, 3) : PAIRS), P = app(A, p), Q = app(A, q); if (![P, Q].every(x => Math.hypot(...x) <= 5 && Math.hypot(...x) > 0.9) || Math.hypot(P[0] - Q[0], P[1] - Q[1]) < 0.9) continue; return { kind, A, p, q, P, Q }; }
+    if (kind === 'det') { if (!Number.isInteger(d) || Math.abs(d) > 6 || Math.abs(d) < 2 || cols(A)[0].some(x => !x)) continue; const lock = int(r, 0, 1); if (cols(A)[lock][lock] === d) continue; return { kind, A, lock, col: cols(A)[lock], d }; }
+    const S = [[A[0][0] * A[0][0] + A[0][1] * A[1][0], A[0][0] * A[0][1] + A[0][1] * A[1][1]], [A[1][0] * A[0][0] + A[1][1] * A[1][0], A[1][0] * A[0][1] + A[1][1] * A[1][1]]]; if (!cols(S).every(short) || S.flat().some(x => (x * 2) % 1) || same(S, I)) continue; return { kind, M: A, A: S };
+  }
+}
+export function valid(p) { return cols(p.A).every(short) && p.A.flat().every(x => (x * 2) % 1 === 0) && (p.kind !== 'two' || p.p[0] * p.q[1] !== p.p[1] * p.q[0]) && (p.kind !== 'det' || det(p.A) === p.d); }
 export default class extends Level {
   constructor(g) {
     super(g); this.speed = 8; this.eye = 3.3; this.chord = [43, 55, 59, 62, 66]; this.A = [[1, 0], [0, 1]]; this.held = -1; this.stage = -1;
@@ -21,23 +36,37 @@ export default class extends Level {
     for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) * U, g2 = new THREE.PlaneGeometry(L, 1.5).translate(L / 2, 0.75, 0).rotateY(Math.atan2(b[1] - a[1], b[0] - a[0])); g2.translate(a[0] * U, 0, -a[1] * U); parts.push(g2); }
     this.gmat = glowMat(COL.white, 0.34, { side: THREE.DoubleSide }); parts.forEach(p => this.ghost.add(new THREE.Mesh(p, this.gmat))); this.ghost.visible = false;
     this.ar = [0, 1].map(i => this.add(new Arrow([COL.u, COL.v][i], { r: 0.13 }))); this.tag = [0, 1].map(i => { const s = this.add(sign([`T(*e*${'₁₂'[i]})`], { size: 0.36, billboard: true, color: css([COL.u, COL.v][i]) })); return s; });
-    const grab = i => { this.held = i; this.s.note(60 + 5 * i); }, both = () => this.tip(0).distanceTo(this.tip(1)) < 1.2; // when the tips sit together, E takes one and Q the other
-    [0, 1].forEach(i => this.item({ pos: () => this.tip(i).setY(1.2), r: 7, when: () => this.held < 0 && this.stage >= 0 && !(i && both()), label: [`Grab T(*e*${'₁₂'[i]})`], act: () => grab(i), labelQ: () => !i && both() ? ['Grab T(*e*₂)'] : '', get actQ() { return !i && both() ? () => grab(1) : null; } }));
+    const L = this, grab = i => { this.held = i; this.s.note(60 + 5 * i); }, both = () => this.tip(0).distanceTo(this.tip(1)) < 1.2; // when the tips sit together, E takes one and Q the other
+    [0, 1].forEach(i => this.item({ pos: () => this.tip(i).setY(1.2), r: 7, when: () => this.held < 0 && this.stage >= 0 && this.q?.lock !== i && !(i && both() && this.q?.lock !== 0), label: [`Grab T(*e*${'₁₂'[i]})`], act: () => grab(i), labelQ: () => !i && both() ? ['Grab T(*e*₂)'] : '', get actQ() { return !i && both() && L.q?.lock !== 1 ? () => grab(1) : null; } }));
     this.item({ pos: new THREE.Vector3(), always: true, when: () => this.held >= 0, label: 'Let go', act: () => this.letGo() }); this.apply();
   }
   tip(i) { return M(this.A[0][i], this.A[1][i], 0, U); }
   begin() {
-    minimap(this, 3.6, (c, m) => {
+    minimap(this, this.tier ? 5 : 3.6, (c, m) => {
       const F = A => F_SHAPE.map(p => app(A, p)); c.globalAlpha = 0.35; for (let i = -3; i <= 3; i++) { m.poly([app(this.A, [i, -9]), app(this.A, [i, 9])], { stroke: '#5cd5e8', w: 1, open: true }); m.poly([app(this.A, [-9, i]), app(this.A, [9, i])], { stroke: '#ffa364', w: 1, open: true }); } c.globalAlpha = 1;
-      m.poly([[0, 0], [1, 0], [1, 1], [0, 1]].map(p => app(this.A, p)), { fill: 'rgba(255,200,87,.35)' }); m.poly(F(this.A), { fill: 'rgba(255,140,70,.8)' }); if (this.ghost.visible) m.poly(F(TARGETS[this.stage]), { stroke: '#fff', w: 3, dash: [8, 6] });
+      m.poly([[0, 0], [1, 0], [1, 1], [0, 1]].map(p => app(this.A, p)), { fill: 'rgba(255,200,87,.35)' }); m.poly(F(this.A), { fill: 'rgba(255,140,70,.8)' }); if (this.q?.p) for (const [a, T, c2] of [[this.q.p, this.q.P, '#ff6b6b'], [this.q.q, this.q.Q, '#3ddc97']]) { const x = app(this.A, a); c.fillStyle = c2; c.beginPath(); c.arc(m.X(x[0]), m.Y(x[1]), 7, 0, 7); c.fill(); c.strokeStyle = c2; c.lineWidth = 3; c.beginPath(); c.arc(m.X(T[0]), m.Y(T[1]), 12, 0, 7); c.stroke(); }
+      if (this.ghost.visible) m.poly(F(this.q ? this.q.A : TARGETS[this.stage]), { stroke: '#fff', w: 3, dash: [8, 6] });
       m.arrow(0, 0, this.A[0][0], this.A[1][0], '#ff8a3d', 6); m.arrow(0, 0, this.A[0][1], this.A[1][1], '#39c6dc', 6); m.me(this.p.pos.x / U, -this.p.pos.z / U);
     });
+    if (this.tier) { this.practice({ gen, load: p => this.load(p) }); return; }
     this.tell('You have grown a little, so you can see.', 'Two arrows hold this world in place. Take hold of one.'); this.next(0);
+  }
+  // ---- practice ----
+  load(p) {
+    this.q = p; this.stage = 5; this.held = -1; const start = p.lock === undefined ? I : p.lock ? [[1, p.col[0]], [0, p.col[1]]] : [[p.col[0], 0], [p.col[1], 1]]; this.set(start, 0.5); this.p.pos.copy(M(0.6, -2.3, 0, U)); this.p.yaw = 0; this.p.pitch = -0.22; const C = cols(p.A), t = c => `(${c.map(num).join(', ')})`, last = `T(*e*₁) = ${t(C[0])} and T(*e*₂) = ${t(C[1])}.`;
+    this.ghost.visible = p.kind === 'shape'; if (p.kind === 'shape') { this.ghost.matrix.copy(m4(p.A)); this.ghost.matrixWorldNeedsUpdate = true; this.goal('Move the arrows until the orange F fills the white outline.', ['The bottom edge of the F lies along T(*e*₁) and its tall side along T(*e*₂).', 'Find where those two edges are on the white F. The small map helps.', last]); }
+    if (p.kind === 'square') { this.goal([`Let M = `, { m: p.M }, `. Give this world the matrix M².`], ['M² means do M, then do M again.', 'The first column of M² is M times the first column of M.', last]); }
+    if (p.kind === 'det') this.goal(`T(*e*${'₁₂'[p.lock]}) is stuck at ${t(p.col)}. Make det A = ${num(p.d)}.`, ['The locked arrow is one side of the gold tile. The tile needs area ' + Math.abs(p.d) + (p.d < 0 ? ', and it has to be flipped over.' : '.'), `Write the determinant with unknown entries x and y for the other column. There are many answers.`, `One answer: ${last}`]);
+    if (p.kind === 'two') {
+      this.goal(`Find the T that sends ${t(p.p)} to ${t(p.P)} and ${t(p.q)} to ${t(p.Q)}. Move the posts onto the rings.`, ['You can only hold *e*₁ and *e*₂, so write them as combinations of the two posts.', 'T is linear, so the same combinations of the outputs give T(*e*₁) and T(*e*₂).', last]);
+      for (const [a, T, c] of [[p.p, p.P, 0xff6b6b], [p.q, p.Q, 0x3ddc97]]) { const post = this.add(new THREE.Group()), s = sign(t(a), { size: 0.42, billboard: true, color: css(c) }); post.add(new THREE.Mesh(merge([bake(at(new THREE.CylinderGeometry(0.16, 0.22, 2.6, 8), 0, 1.3, 0), c), bake(at(new THREE.SphereGeometry(0.38, 12, 8), 0, 2.8, 0), c)]), solid({ fog: false }))); s.position.y = 3.7; post.add(s); this.every(() => post.position.copy(M(...app(this.A, a), 0, U)));
+        const ring = this.add(new THREE.Mesh(new THREE.RingGeometry(0.75, 1.05, 36).rotateX(-Math.PI / 2), glowMat(c, 0.9, { side: THREE.DoubleSide }))); ring.position.copy(M(...T, 0, U)).y = 0.12; const b = this.add(new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 7, 24, 1, true).translate(0, 3.5, 0), glowMat(c, 0.12, { side: THREE.DoubleSide }))); b.position.copy(ring.position); }
+    }
   }
   apply() {
     this.W.matrix.copy(m4(this.A)); this.W.matrixWorldNeedsUpdate = true; const o = new THREE.Vector3(0, 0.15, 0); [0, 1].forEach(i => { const t = this.tip(i); this.ar[i].set(o, t.clone().setY(0.15)); this.tag[i].position.copy(t).setY(1.5 + 0.6 * i); });
     const d = det(this.A); this.sq.material.color.set(d < -1e-6 ? COL.violet : COL.gold);
-    const A = this.A.map(r => r.map(x => Math.round(x * 100) / 100)), D = Math.round(d * 100) / 100, showDet = this.stage >= 2 || this.g.save.words.includes('determinant');
+    const A = this.A.map(r => r.map(x => Math.round(x * 100) / 100)), D = Math.round(d * 100) / 100, showDet = this.stage >= 2 || this.tier || this.g.save.words.includes('determinant');
     this.ui.read(`A = ${this.ui.html([{ m: A }])}${showDet ? `<br>det A = <span class="${d < 0 ? 'u' : 'g'}"><b>${num(D)}</b></span>` : ''}<div class="sub">First column: where <b>e</b>₁ went. Second column: where <b>e</b>₂ went.</div>`);
   }
   update(dt, t) {
@@ -51,6 +80,7 @@ export default class extends Level {
   }
   check() {
     const d = det(this.A), s = this.stage; if (this.held >= 0 || this.busy) return;
+    if (this.q) { const p = this.q, ok = p.kind === 'det' ? Math.abs(d - p.d) < 1e-6 : same(this.A, p.A); if (!this.T.done) { if (ok) this.solved({ shape: 'That fits.', square: 'Right. That is M done twice.', det: `Area factor ${num(d)}, as ordered.`, two: 'Both posts landed, so this is the only T that does it.' }[p.kind]); else if (p.kind === 'det') this.say(`Now det A = ${num(d)}. You want ${num(p.d)}.`); } return; }
     if (s < 3) { if (same(this.A, TARGETS[s])) this.win(); else if (s === 2 && same(this.A, TARGETS[1])) this.say('Look at the outline again. No turn will make it. It has to flip over.'); return; }
     if (s === 3) { if (Math.abs(d - 3) < 1e-6) this.win(); else if (Math.abs(d + 3) < 1e-6) this.say('The size is right, but your square is flipped over. That is −3.'); else this.say(`Area factor ${num(d)}. You want 3.`); return; }
     if (Math.abs(d) < 1e-6) { if (this.A[0].concat(this.A[1]).every(x => x === 0)) this.say('Both arrows are at zero, so the whole world is one point. Too far! Leave a line.'); else if ([0, 1].some(j => !this.A[0][j] && !this.A[1][j])) this.say('That works, but one arrow vanished. Do it with both arrows still showing.'); else this.win(); }
