@@ -1,0 +1,44 @@
+---
+layout: null
+title: "Fly through the ideas"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fly through the ideas - Milligan Mathematics</title>
+<meta name="description" content="Fly through every idea from Milligan's math classes and ride the connections between them.">
+<meta name="theme-color" content="#07060d">
+<link rel="stylesheet" href="{{ site.baseurl }}/assets/js/concept-graph/fly/fly.css?v={{ site.time | date: '%s' }}">
+{% include head_custom.html %}
+</head>
+<body data-base="{{ site.baseurl }}" data-v="{{ site.time | date: '%s' }}">
+<canvas id="view" tabindex="0" aria-label="A world of ideas, seen in first person. The concept graph page has every idea and connection as text."></canvas>
+<div id="hud" hidden>
+  <div class="top">
+    <div class="task"><p id="where"></p><p id="now" aria-live="polite"></p></div>
+    <div class="btns"><button type="button" data-do="search">Search</button><button type="button" data-do="places">Places to go</button><button type="button" data-do="menu">Menu</button></div>
+  </div>
+  <div id="cross" aria-hidden="true"></div>
+  <p id="prompt" hidden></p>
+  <aside id="info" hidden></aside>
+  <p id="say" hidden aria-live="polite"></p>
+  <div id="pads"><button type="button" data-key="f">F</button><button type="button" data-key="q">Q</button><button type="button" data-key="e">E</button></div>
+</div>
+<div id="fade"></div>
+<section id="title">
+  <div>
+    <h1>Fly through the ideas</h1>
+    <p class="sub" id="count"></p>
+    <p>Every shape is an idea from a Milligan math class. Low ones hold up the high ones. Fly up to one, read it, and ride a connection to the next.</p>
+    <div class="row"><button type="button" class="go" id="play" disabled>Loading</button><button type="button" data-do="places">Take a tour</button></div>
+    <p class="small"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly &nbsp; <kbd>Shift</kbd> faster &nbsp; mouse or arrow keys look &nbsp; <kbd>E</kbd> go to what you're looking at<br><a href="{{ site.baseurl }}/graph/" class="tomap">Back to the map</a></p>
+  </div>
+</section>
+<section id="menu" hidden aria-label="Menu"></section>
+<p id="lost" class="oops" hidden>The picture stopped. It should come back in a moment. If it doesn't, reload the page.</p>
+<p id="nogl" class="oops" hidden>This browser can't draw 3D pictures. <a href="{{ site.baseurl }}/graph/">The concept graph</a> has every idea and connection as text.</p>
+<script type="module" src="{{ site.baseurl }}/assets/js/concept-graph/fly/fly.js?v={{ site.time | date: '%s' }}"></script>
+</body>
+</html>
