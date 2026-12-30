@@ -16,12 +16,19 @@ Material that isn't tied to any one course. Open to anyone.
 
 <div class="day-grid">
   <a class="day-card" href="praxis-math-diagnostic.html"><span class="n">Diagnostic</span><span class="t">Praxis Mathematics (5165) Diagnostic</span></a>
+  <a class="day-card" href="praxis-plt-diagnostic.html"><span class="n">Diagnostic</span><span class="t">Praxis PLT: Grades 7&ndash;12 (5624) Diagnostic</span></a>
+  <a class="day-card" href="praxis-plt-cases.html"><span class="n">Written practice</span><span class="t">Praxis PLT Case Histories</span></a>
 </div>
 
 <p style="font-size:0.95rem;color:#6E6E6E">An interactive diagnostic for the Praxis Mathematics content test. Take a
 quick, half-length, or full-length version drawn from a large bank of original questions, then see how you're doing
 in each content area, get a study plan ranked by what's most likely to raise your score, practice weak topics with
 instant feedback, and copy a report to share with your instructor. Everything runs in your browser.</p>
+
+<p style="font-size:0.95rem;color:#6E6E6E">Two companions for Principles of Learning and Teaching: Grades 7&ndash;12, the test of
+teaching knowledge that many states require along with a content test. The diagnostic covers the multiple-choice part and
+includes printable review notes. The case histories are practice for the written part, with a scoring guide and sample
+answers at every score.</p>
 
 ## Studying and learning
 

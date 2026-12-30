@@ -1,0 +1,59 @@
+/* Praxis PLT (5624) additions; loaded after praxis-diagnostic.css, which it shares with the mathematics diagnostic. */
+.pxd .bp-fill.written { background: var(--pxd-blue); }
+.pxd .bp-row { grid-template-columns: minmax(9rem, 19rem) 1fr 3.4rem; }
+.pxd.notes .nt ul { margin: 0 0 .6rem 1.2rem; padding: 0; }
+.pxd.notes .nt li { margin-bottom: .25rem; }
+.pxd .how { margin: 0 0 0 1.2rem; padding: 0; } .pxd .how li { margin-bottom: .35rem; }
+.pxd .setname { margin: 1.2rem 0 0; }
+.pxd .modes { margin-top: .5rem; }
+.pxd .mode .stat { flex: 0; font-weight: 600; color: var(--pxd-ink); }
+.pxd.wide { max-width: 1240px; }
+.pxd .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 1.6rem; align-items: start; }
+.pxd .docs { position: sticky; top: 130px; max-height: calc(100vh - 150px); overflow: auto; background: var(--pxd-soft); border: 1px solid var(--pxd-line); border-radius: 12px; padding: .4rem 1.3rem 1rem; }
+.pxd .docs:focus-visible { outline: 3px solid var(--pxd-blue); outline-offset: 2px; }
+.pxd .docs h2 { font-size: 1.1rem; border: 0; margin: 1rem 0 .4rem; padding: 0; }
+.pxd .docs ul, .pxd .docs ol, .pxd .wq .stem ul { margin: 0 0 .8rem 1.2rem; padding: 0; } .pxd .docs li, .pxd .wq .stem li { margin-bottom: .3rem; }
+.pxd .wq { margin-bottom: 1.2rem; }
+.pxd .wq .stem { font-size: 1.02rem; }
+.pxd .wq textarea { display: block; line-height: 1.5; }
+.pxd .ask { color: #8a3410; }
+.pxd .guide { border-top: 2px solid var(--pxd-line); margin-top: 1rem; padding-top: .9rem; }
+.pxd .guide h4 { font-size: 1.02rem; margin: 1.1rem 0 .4rem; } .pxd .guide h4:first-child { margin-top: 0; }
+.pxd .parts label { display: flex; gap: .6rem; align-items: flex-start; padding: .2rem 0; cursor: pointer; } .pxd .parts input { flex: none; margin-top: .2rem; }
+.pxd .ideas { margin: 0; } .pxd .ideas dt { font-weight: 600; } .pxd .ideas dd { margin: 0 0 .6rem; color: var(--pxd-mute); }
+.pxd .guide blockquote { margin: 0 0 .7rem; padding: .7rem 1rem; background: var(--pxd-soft); border-left: 4px solid var(--pxd-orange); border-radius: 0 6px 6px 0; font-style: normal; color: var(--pxd-ink); }
+.pxd .scorepick label { display: grid; grid-template-columns: 1.3rem 1.2rem 1fr; gap: .5rem; align-items: center; padding: .4rem .6rem; border: 2px solid var(--pxd-line); border-radius: 8px; margin-bottom: .4rem; cursor: pointer; }
+.pxd .scorepick label:has(input:checked) { border-color: var(--pxd-strong); background: var(--pxd-warm); }
+@media (max-width: 900px) { .pxd .split { grid-template-columns: minmax(0, 1fr); } .pxd .docs { position: static; max-height: none; } }
+@media (max-width: 640px) { .pxd .bp-row { grid-template-columns: 9.5rem 1fr 3.2rem; } .pxd .wq { padding: 1rem; } }
+/* a missed choice stays red even though it is still checked */
+.pxd .choice.wrong:has(input:checked) { border-color: #c2412d; background: #fdf0ee; }
+.pxd .choice.wrong:has(input:checked) .ltr { background: #c2412d; border-color: #c2412d; }
+.pxd .choice.right:has(input:checked) { border-color: var(--pxd-green); background: #edf8f2; }
+.pxd .choice.right:has(input:checked) .ltr { background: var(--pxd-green); border-color: var(--pxd-green); }
+@media print {
+  .page-content, .content-wrapper { padding: 0 !important; margin: 0 !important; max-width: none !important; min-height: 0 !important; }
+  .page-content > a:first-child { display: none; }
+  .pxd.wide, .pxd.notes { max-width: none; font-size: 9.6pt; line-height: 1.38; }
+  .pxd.wide h1, .pxd.notes h1 { font-size: 17pt; }
+  .pxd.notes .lede { font-size: 10pt; }
+  .pxd .split { display: block; }
+  .pxd .docs { position: static; max-height: none; overflow: visible; background: #fff; border: 0; padding: 0; }
+  .pxd .docs { font-size: 10.8pt; }
+  .pxd .docs h2 { margin: .5rem 0 .15rem; font-size: 12pt; }
+  .pxd .docs p, .pxd .docs ul { margin-bottom: .35rem; }
+  .pxd .docs li { margin-bottom: .1rem; }
+  .pxd .wq { box-shadow: none; border: 0; padding: 0; margin: .8rem 0 0; }
+  .pxd .wq .stem { font-size: 9.8pt; break-inside: avoid; break-after: avoid; }
+  .pxd .wc, .pxd .work2 > p { display: none; }
+  .pxd .work2 { break-before: page; }
+  .pxd .wq textarea { resize: none; }
+  .pxd .wq textarea:placeholder-shown { break-inside: avoid; height: 2.7in !important; }
+  .pxd .wq textarea::placeholder { color: transparent; }
+  .pxd.notes .areaset { columns: 2; column-gap: 1.6rem; }
+  .pxd.notes .nt { border: 0; padding: 0; margin: 0 0 .7rem; break-inside: avoid; }
+  .pxd.notes h2 { break-after: avoid; }
+  .pxd.notes h3 { font-size: 10.5pt; margin-bottom: .2rem; }
+  .pxd.notes .nt li { margin-bottom: .1rem; }
+  .pxd.notes .nt p, .pxd.notes .nt ul { font-size: 9.2pt; margin-bottom: .2rem; }
+}
