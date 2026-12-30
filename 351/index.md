@@ -23,3 +23,10 @@ activities:
 
 # MATH 351: Mathematical Modeling
 
+<div class="resource-grid">
+    <a href="inside-the-cloud/" class="resource-card">
+        <h4>Inside the Cloud</h4>
+        <div class="resource-meta">Game</div>
+        <p class="resource-desc">Every point of data is a firefly, and you are standing in the swarm. A first-person puzzle game with 18 chapters and endless practice puzzles, from regression and principal components to classifiers and small neural networks.</p>
+    </a>
+</div>

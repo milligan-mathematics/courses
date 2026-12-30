@@ -24,6 +24,14 @@ them to find, and self-checks.
 
 Nothing on these pages answers an assigned problem for you.
 
+<div class="resource-grid">
+    <a href="the-mirror-country/" class="resource-card">
+        <h4>The Mirror Country</h4>
+        <div class="resource-meta">Game</div>
+        <p class="resource-desc">Every motion is made of mirrors, and every geometry is made of motions. A first-person puzzle game with 19 chapters and endless practice puzzles, from reflections and inversion to M&ouml;bius transformations and a walk through hyperbolic space.</p>
+    </a>
+</div>
+
 ## Chapter 1 · An Invitation to Geometry
 
 <div class="day-grid">
