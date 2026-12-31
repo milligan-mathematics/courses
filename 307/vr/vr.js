@@ -4,6 +4,7 @@ import { Sound } from '../out-of-the-origin/audio.js';
 import { WORDS } from '../out-of-the-origin/words.js';
 import { HeadsetEngine } from './rig.js';
 import { Panel } from './panel.js';
+import { Stage } from './stage.js';
 
 const $ = id => document.getElementById(id), KEY = 'origin-vr-1', params = new URLSearchParams(location.search);
 const save = Object.assign({ snap: true, shade: true, sound: true }, (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } })());
@@ -18,11 +19,10 @@ let engine; try { engine = new HeadsetEngine($('view')); } catch (e) { console.w
 const sound = new Sound(); sound.on = save.sound;
 
 /* ---------- panels ---------- */
-const hud = new THREE.Group(); hud.rotation.order = 'YXZ'; hud.visible = false; // drifts along with the player's gaze, a moment behind
-const R = 2, place = (p, side, up) => { const a = side * Math.PI / 180, y = R * Math.tan(up * Math.PI / 180); p.position.set(R * Math.sin(a), y, -R * Math.cos(a)); p.rotation.set(-Math.atan2(-y, R), -a, 0); hud.add(p); return p; };
-const goalP = place(new Panel({ width: 500, size: 21, unit: 0.0024, anchor: 'bottom', align: 'center', edge: '#ffc857' }), 0, 17), sayP = place(new Panel({ width: 520, size: 23, unit: 0.0024, anchor: 'top', align: 'center', bg: 'rgba(5,6,15,.72)', edge: 'rgba(0,0,0,0)' }), 0, -23);
-const cardP = place(new Panel({ width: 320, size: 19, bg: '#f7f3ea', edge: '#ffc857', color: '#1b1d2b', head: '#a8480f', soft: '#5b5e70' }), 31, 0), plate = place(new Panel({ width: 600, size: 30, align: 'center', bg: 'rgba(0,0,0,0)', edge: 'rgba(0,0,0,0)' }), 0, 3);
-const hand = new THREE.Group(); hand.rotation.order = 'YXZ'; const readP = new Panel({ width: 430, size: 19, unit: 0.00062, anchor: 'bottom' }), taskP = new Panel({ width: 430, size: 18, unit: 0.00062, anchor: 'bottom' }); hand.add(readP, taskP);
+const hud = new Stage(engine), place = (p, side, up) => hud.set(p, side, up); hud.visible = false;
+const goalP = place(new Panel({ width: 470, size: 21, unit: 0.0029, anchor: 'bottom', align: 'center', edge: '#ffc857' }), 0, 16), sayP = place(new Panel({ width: 480, size: 22, unit: 0.0029, anchor: 'top', align: 'center', bg: 'rgba(5,6,15,.72)', edge: 'rgba(0,0,0,0)' }), 0, -19);
+const cardP = place(new Panel({ width: 320, size: 20, unit: 0.0028, bg: '#f7f3ea', edge: '#ffc857', color: '#1b1d2b', head: '#a8480f', soft: '#5b5e70' }), 26, -1), plate = place(new Panel({ width: 600, size: 30, align: 'center', bg: 'rgba(0,0,0,0)', edge: 'rgba(0,0,0,0)' }), 0, 2); plate.own = true;
+const hand = new THREE.Group(); hand.rotation.order = 'YXZ'; const readP = new Panel({ width: 430, size: 19, unit: 0.00066, anchor: 'bottom' }), taskP = new Panel({ width: 430, size: 18, unit: 0.00066, anchor: 'bottom' }); hand.add(readP, taskP);
 const tagP = new Panel({ width: 520, size: 24, anchor: 'top', align: 'center', edge: '#ffc857', order: 1020 }), menuP = new Panel({ width: 520, size: 20, unit: 0.0019, order: 1050 });
 
 const ui = {
@@ -30,7 +30,7 @@ const ui = {
   goalText: '', hints: [], hintAt: 0, goalFor: 0,
   goal(t, hints = []) { this.hints = hints; this.hintAt = 0; $('goal').innerHTML = this.goalText = this.html(t); this.seenGoal = $('goal').textContent; this.hintText = ''; this.flash(); },
   flash(s = 9) { goalP.set(this.goalText + (this.hintText ? `<div class="sub">${this.hintText}</div>` : '')); this.goalFor = this.goalText ? s : 0; this.task(); },
-  task() { taskP.set(this.goalText ? `<b>${this.goalText}</b>${this.hintText ? `<div class="sub">${this.hintText}</div>` : this.hints.length ? '<div class="sub">B: hint</div>' : ''}` : ''); },
+  task() { taskP.set(this.goalText ? `<b>${this.goalText}</b>${this.hintText ? `<div class="sub">${this.hintText}</div>` : this.hints.length ? '<div class="sub">B: hint</div>' : ''}${this.word && !this.hintText ? `<div class="sub"><b class="g">${this.word}:</b> ${toHTML(WORDS[this.word].def)}</div>` : ''}` : ''); }, // the newest word stays here to reread
   hint() { const n = this.hints.length; if (!n) { this.flash(); return; } const i = Math.min(this.hintAt, n - 1); this.hintText = `<b>Hint ${i + 1} of ${n}.</b> ${this.html(this.hints[i])}`; this.hintAt = Math.min(n, this.hintAt + 1); this.flash(16); },
   readHTML: '', read(h = '') { this.readHTML = h.includes('class="opts"') ? '' : h; }, // the arches carry their own signs
   queue: [], until: 0,
@@ -38,9 +38,9 @@ const ui = {
   cards: [], shownFor: 0,
   card(id) { this.cards.push(id); if (this.cards.length === 1) this.flip(); },
   flip(small = false) { const id = this.cards[0], w = WORDS[id]; if (!small) this.shownFor = 0; cardP.small = small; cardP.set(!id ? '' : small ? `<h2>${id}</h2>` : `<p>${toHTML(w.felt)}</p><p class="lead">The word for that:</p><h2>${id}</h2><p>${toHTML(w.def)}</p><p class="lead">X, or point and pull the trigger: got it</p>`); },
-  nextCard() { this.cards.shift(); this.flip(); },
+  nextCard() { this.word = this.cards.shift() ?? this.word; this.flip(); this.task(); },
   prompt() {}, map() { return $('map'); }, extra() {},
-  clear() { this.queue = []; this.until = 0; sayP.set(''); this.read(''); this.cards = []; this.flip(); this.goal(''); },
+  clear() { this.queue = []; this.until = 0; sayP.set(''); this.read(''); this.cards = []; this.word = null; this.flip(); this.goal(''); },
   tick(dt) {
     if ($('goal').textContent !== this.seenGoal) { this.seenGoal = $('goal').textContent; this.goalText = this.html(this.seenGoal); this.flash(); } // chapter 1 writes one goal straight onto the page
     this.goalFor -= dt; goalP.visible = this.goalFor > 0 && !engine.target; // out of the way of whatever you are reaching for; the goal is always over the left hand too
@@ -72,7 +72,7 @@ const MENUS = {
 const toggles = () => [{ id: 'snap', label: `Turning: ${save.snap ? 'in steps' : 'smooth'}` }, { id: 'shade', label: `Darken the edges when moving: ${save.shade ? 'on' : 'off'}` }, { id: 'sound', label: `Sound: ${save.sound ? 'on' : 'off'}` }];
 let menu = null;
 function openMenu(kind, arg) { menu = kind; engine.paused = true; sound.hush(true); hud.visible = hand.visible = tagP.visible = false; menuP.arg = arg; menuP.hot = null; menuP.set(...MENUS[kind](arg)); const y = engine.headYaw, d = 1.5; menuP.position.copy(engine.hp).add(new THREE.Vector3(-Math.sin(y) * d, -0.08, -Math.cos(y) * d)); menuP.rotation.set(0, y, 0); }
-function closeMenu() { menu = null; menuP.set(''); menuP.visible = false; hud.visible = hand.visible = true; hud.rotation.set(0, engine.headYaw, 0); sound.hush(false); }
+function closeMenu() { menu = null; menuP.set(''); menuP.visible = false; hud.visible = hand.visible = true; hud.empty = true; sound.hush(false); }
 function choose(id) {
   engine.buzz('right', 0.5, 40); sound.note(74, { len: 0.3, vol: 0.12 });
   if (id === 'start') game.start(); if (id === 'resume') { closeMenu(); engine.paused = false; } if (id === 'leave') engine.session()?.end(); if (id === 'center') engine.recenter(true);
@@ -87,12 +87,9 @@ function frame(dt) {
   const e = engine, m = menu && hits(menuP); e.beam.visible = !!e.hands.right; e.beam.scale.z = m ? m.distance : e.target ? 2.6 : 1.4; e.beam.material.color.set(m || e.target ? 0xffc857 : 0xf4f1ea); e.beam.material.opacity = m || e.target ? 0.9 : 0.4;
   if (menu) { if (menuP.aim(m?.uv) && menuP.hot) e.buzz('right', 0.2, 20); return; }
   if (e.paused) return; ui.tick(dt);
-  // The floating words follow the gaze once it has wandered off, and stop when they are back in front.
-  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), dy = wrap(e.headYaw - hud.rotation.y), up = THREE.MathUtils.clamp(e.headPitch, -0.35, 0.9), dp = up - hud.rotation.x;
-  if (Math.abs(dy) > 0.42) game.chase = true; if (Math.abs(dy) < 0.05) game.chase = false; if (Math.abs(dp) > 0.36) game.chaseUp = true; if (Math.abs(dp) < 0.05) game.chaseUp = false;
-  const k = 1 - Math.exp(-dt * 4); if (game.chase) hud.rotation.y += dy * k; if (game.chaseUp) hud.rotation.x += dp * k; hud.position.copy(e.hp);
-  const g = e.level.gate; // at the arches: fold the word card so it hides none of them, and keep the light of the last step from filling both eyes with white
-  if (g) { if (ui.cards.length && !cardP.small && e.p.pos.distanceTo(g.G.position) < 17) ui.flip(true); for (const a of g.arches) if (a.l.scale.x > 9) a.l.material.opacity = Math.min(1, (9 / a.l.scale.x) ** 1.5); }
+  hud.tick(dt, sayP.visible || goalP.visible || cardP.visible || game.plateFor > 0);
+  const g = e.level.gate; // at the arches: the word card moves to the left hand so it hides none of them, and keep the light of the last step from filling both eyes with white
+  if (g) { if (ui.cards.length && e.p.pos.distanceTo(g.G.position) < 17) { cardP.visible = false; if (ui.word !== ui.cards[0]) { ui.word = ui.cards[0]; ui.task(); } } for (const a of g.arches) if (a.l.scale.x > 9) a.l.material.opacity = Math.min(1, (9 / a.l.scale.x) ** 1.5); }
   if (game.plateFor > 0) { game.plateFor -= dt; plate.material.opacity = Math.min(1, game.plateFor); if (game.plateFor <= 0) plate.set(''); }
   // The slate over the left hand: goal on top, your coordinates below.
   const l = e.hands.left; hand.visible = !!l?.grip.visible; if (hand.visible) { hand.position.copy(l.grip.position); hand.position.y += 0.075; v.copy(e.hp).sub(hand.position); hand.rotation.set(-Math.atan2(v.y, Math.hypot(v.x, v.z)), Math.atan2(v.x, v.z), 0); taskP.position.y = readP.visible ? readP.h * readP.unit + 0.006 : 0; }

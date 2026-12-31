@@ -4,13 +4,13 @@ import { Engine, THREE, clamp, glowMat, COL } from '../out-of-the-origin/engine.
 // Signs and glows in the game face the screen. In a headset they should face the player and stay upright when the head tilts.
 const sv = THREE.ShaderLib.sprite, from = 'mvPosition.xy += rotatedPosition;';
 if (!sv.vertexShader.includes(from)) console.warn('sprite shader changed: signs will tilt with the head');
-sv.vertexShader = sv.vertexShader.replace(from, `vec3 toEye = -normalize(mvPosition.xyz), upV = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), rt = cross(upV, toEye); float rl = length(rt);
-  rt = rl > .02 ? rt / rl : vec3(1., 0., 0.); mvPosition.xyz += rt * rotatedPosition.x + cross(toEye, rt) * rotatedPosition.y;`);
+sv.vertexShader = sv.vertexShader.replace(from, `vec3 toEye = -normalize(mvPosition.xyz), upV = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), rt = cross(upV, toEye); float rl = length(rt), vs = length(viewMatrix[0].xyz); // vs: how much smaller the world looks to a scaled-up player
+  rt = rl > .02 ? rt / rl : vec3(1., 0., 0.); mvPosition.xyz += (rt * rotatedPosition.x + cross(toEye, rt) * rotatedPosition.y) * vs;`);
 
 const FWD = new THREE.Vector3(0, 0, -1);
 export class HeadsetEngine extends Engine {
-  constructor(canvas) {
-    super(canvas); const r = this.renderer; r.xr.enabled = true; r.xr.setReferenceSpaceType('local-floor');
+  constructor(canvas, { size = 1, sharp = 1.2 } = {}) { // size: how many world units to a meter, so a big world can feel close; sharp: pixels, compared with the headset's own default
+    super(canvas); const r = this.renderer; r.xr.enabled = true; r.xr.setFramebufferScaleFactor(sharp); this.S = size; this.hold = 0; this.strain = 0; this.onStrain = () => {}; this.rig0 = null; r.xr.setReferenceSpaceType('local-floor');
     this.rig = new THREE.Group(); this.scene.add(this.rig); this.rig.add(this.camera);
     this.hp = new THREE.Vector3(0, 1.6, 0); this.hq = new THREE.Quaternion(); this.head = new THREE.Vector3(); this.dir = new THREE.Vector3(); this.headYaw = 0; this.headPitch = 0;
     this.rigYaw = 0; this.off = new THREE.Vector3(); this.lift = 0; this.own = new THREE.Vector3(); this.blocked = 0; this.shade = 0; this.dark = 1; this.fps = 0; this.gaps = [];
@@ -25,13 +25,14 @@ export class HeadsetEngine extends Engine {
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0035, 1, 8, 1, true).translate(0, 0.5, 0).rotateX(-Math.PI / 2), glowMat(COL.white, 0.5, { depthTest: false })); this.beam.renderOrder = 1100; this.beam.frustumCulled = false; this.beam.scale.z = 1.6;
     this.live = false; let last = 0;
     r.setAnimationLoop((t, f) => { const raw = t - last, dt = clamp(raw / 1000 || 0.011, 0.001, 0.05); last = t; if (this.lost) return; this.mine = true; try { this.frame(dt, raw, f); } finally { this.mine = false; } });
-    r.xr.addEventListener('sessionstart', () => { this.live = true; this.veil.visible = true; this.dark = 1; this.fresh = true; r.xr.setFoveation(0.5); });
-    r.xr.addEventListener('sessionend', () => { this.live = false; this.veil.visible = false; this.hands = {}; this.rig.position.set(0, 0, 0); this.rig.rotation.set(0, 0, 0); this.keys.clear(); this.stick.x = this.stick.y = 0; this.resize(); });
+    r.xr.addEventListener('sessionstart', () => { this.live = true; this.veil.visible = true; this.dark = 1; this.fresh = true; this.strain = 0; this.gaps = []; r.xr.setFoveation(0); });
+    r.xr.addEventListener('sessionend', () => { this.live = false; this.veil.visible = false; this.hands = {}; this.rig.position.set(0, 0, 0); this.rig.scale.setScalar(1); this.rig.rotation.set(0, 0, 0); this.keys.clear(); this.stick.x = this.stick.y = 0; this.resize(); });
   }
   // The base class starts its own drawing loop. In a headset only the headset's loop may run, so these answer only to frame().
   adapt() {}
   step(dt) { if (this.mine) super.step(dt); }
   render() { if (this.mine) super.render(); }
+  lock() { if (!this.live) super.lock(); }
   resize() { if (!this.renderer.xr?.isPresenting) super.resize(); }
 
   frame(dt, raw, f) {
@@ -41,13 +42,14 @@ export class HeadsetEngine extends Engine {
     const d = FWD.clone().applyQuaternion(this.hq); if (Math.abs(d.y) < 0.97) this.headYaw = Math.atan2(-d.x, -d.z); this.headPitch = Math.asin(clamp(d.y, -1, 1));
     if (this.fresh) { this.fresh = false; this.recenter(true); this.onReady?.(); }
     if (raw < 200) { this.gaps.push(raw); if (this.gaps.length > 200) this.gaps.shift(); }
+    if ((this.beat = (this.beat ?? 0) + 1) % 200 === 0 && this.strain < 3 && this.gaps.length === 200 && this.rate() < 0.88 * (this.session()?.frameRate || 72)) { this.strain++; this.gaps = []; this.renderer.xr.setFoveation([0, 0.4, 0.8, 1][this.strain]); this.onStrain(this.strain); } // full sharpness to the edges, unless this headset can't keep up
     const p = this.p, away = this.session()?.visibilityState !== 'visible', held = this.paused; this.input(dt); if (away) this.paused = true;
     p.yaw = this.rigYaw + this.headYaw; p.pitch = this.headPitch;
     const L = this.level, was = p.pos.clone(); this.own.set(0, 0, 0); this.blocked = 0; this.step(dt);
     if (away && this.paused) this.paused = held;
     // Comfort: shade the edges when the world slides by, and go dark when the story carries the player somewhere quickly.
-    const mine = this.own.length() / dt, pushed = L === this.level ? p.pos.clone().sub(was).sub(this.own).length() / dt : 0;
-    if (this.frozen && pushed > 2.5) this.dark = 1; else this.dark = Math.max(0, this.dark - dt * 2.2);
+    const mine = this.own.length() / dt / this.S, pushed = L === this.level ? p.pos.clone().sub(was).sub(this.own).length() / dt / this.S : 0;
+    if (this.hold || (this.frozen && pushed > 2.5 && !L?.ride)) this.dark = 1; else this.dark = Math.max(0, this.dark - dt * 2.2);
     const want = this.set.shade && (mine > 0.6 || pushed > 0.6) ? 1 : 0; this.shade += (want - this.shade) * (1 - Math.exp(-dt * (want ? 9 : 5)));
     this.veil.material.uniforms.k.value = this.shade * 0.94; this.veil.material.uniforms.dark.value = this.dark; this.veil.visible = this.shade > 0.01 || this.dark > 0;
     if (!this.paused && this.blocked > 0.35 && this.tried) { this.hum = (this.hum ?? 0) - dt; if (this.hum <= 0) { this.hum = 0.07; this.buzz('left', 0.12 + 0.3 * this.blocked, 60); } } // the edge of your span, in your hand
@@ -61,13 +63,14 @@ export class HeadsetEngine extends Engine {
     level.move = (pos, d, e) => { const b = pos.clone(), n = d.length(); m(pos, d, e); this.own.copy(pos).sub(b); this.blocked = n > 1e-4 ? clamp(1 - this.own.length() / n, 0, 1) : 0; };
     if (this.live) { this.rigYaw = this.p.yaw - this.headYaw; this.recenter(true); this.dark = 1; }
   }
-  recenter(height = false) { this.off.set(this.hp.x, 0, this.hp.z); if (height) this.lift = this.hp.y < 1.4 ? clamp(1.55 - this.hp.y, 0, 1) : 0; } // sitting down still gives a standing view
+  recenter(height = false) { this.off.set(this.hp.x, 0, this.hp.z); if (height) this.lift = this.p.eye === 0 ? -this.hp.y : this.hp.y < 1.4 ? clamp(1.55 - this.hp.y, 0, 1) : 0; } // sitting down still gives a standing view; in a world without a floor (eye 0) the head itself is the player
   place() {
     if (!this.live) { super.place(); return; }
-    const g = this.rig, o = this.off.clone().applyAxisAngle(g.up, this.rigYaw); g.rotation.y = this.rigYaw; g.position.copy(this.p.pos).sub(o); g.position.y += this.lift;
+    const g = this.rig, o = this.off.clone().multiplyScalar(this.S).applyAxisAngle(g.up, this.rigYaw); g.scale.setScalar(this.S); g.rotation.y = this.rigYaw; g.position.copy(this.p.pos).sub(o); g.position.y += this.lift * this.S;
     this.camera.position.copy(this.hp); this.camera.quaternion.copy(this.hq); g.updateMatrixWorld(true); this.head.setFromMatrixPosition(this.camera.matrixWorld); this.camera.getWorldDirection(this.dir); this.sky.position.copy(this.head);
   }
   turn(a) { this.recenter(); this.rigYaw += a; }
+  faceYaw(y) { this.recenter(); this.rigYaw = y - this.headYaw; }
 
   input(dt) {
     const k = this.keys; this.stick.x = this.stick.y = 0; let fast = false;
@@ -100,7 +103,7 @@ export class HeadsetEngine extends Engine {
   }
   scalePoints() { // three.js sizes points for the flat page; correct them for the headset's lens
     if ((this.tock = (this.tock ?? 0) + 1) % 30 !== 1) return; const c = this.renderer.xr.getCamera().cameras[0]; if (!c?.viewport?.w) return;
-    const k = c.viewport.w * c.projectionMatrix.elements[5] / this.canvas.height; this.level.group.traverse(o => { if (o.isPoints && o.material.sizeAttenuation) { const u = o.material.userData; u.base ??= o.material.size; o.material.size = u.base * k; } });
+    const k = c.viewport.w * c.projectionMatrix.elements[5] / this.canvas.height / this.S; this.level.group.traverse(o => { if (o.isPoints && o.material.sizeAttenuation) { const u = o.material.userData; u.base ??= o.material.size; o.material.size = u.base * k; } });
   }
 }
 
