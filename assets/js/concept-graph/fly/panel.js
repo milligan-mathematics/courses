@@ -18,27 +18,54 @@ async function formula(tex, color, size) {
 }
 const keyOf = r => r.tex ? `${r.tex}|${r.color}|${Math.round(r.size * 10)}` : r.pic;
 
-function runs(html, base) { // HTML to a flat list: words, matrices, line breaks
-  const t = document.createElement('template'), out = []; t.innerHTML = html;
+const css = (n, k) => (new RegExp(`(?:^|;)\\s*${k}\\s*:\\s*([^;]+)`).exec(n.getAttribute('style') ?? '')?.[1] ?? '').trim(), PX = 17; // PX: the PC panel's type size, for styles given in pixels
+const rich = (n, s, base) => { // what an inline style changes
+  const col = css(n, 'color'), fs = css(n, 'font-size'), bg = css(n, 'background'), fw = css(n, 'font-weight'), op = css(n, 'opacity'); if (col.startsWith('#')) s.color = col; if (fs) s.size = long(fs, s.size, base.root ?? base.size); if (bg) s.bg = bg; if (fw) s.w = fw === 'bold' ? 800 : +fw || s.w; if (op) s.alpha = (s.alpha ?? 1) * +op; if (/line-through/.test(css(n, 'text-decoration'))) s.strike = true;
+};
+const long = (v, size, base) => v.endsWith('em') ? parseFloat(v) * size : v.endsWith('px') ? parseFloat(v) / PX * base : 0;
+// A fraction, or a sum written in columns: cells in rows, each with its own words. A line on top of a cell is a fraction bar or the rule above an answer.
+// A rule that comes before the number in its cell goes above it, and one that comes after goes below.
+function gridOf(n, s, base) {
+  const cols = css(n, 'grid-template-columns').replace(/repeat\((\d+),\s*([^)]+)\)/g, (_, k, w) => Array(+k).fill(w).join(' ')).split(/\s+/).filter(Boolean); if (!cols.length) cols.push('auto');
+  const cells = [...n.children].map(c => { const o = {}; o.rule = /border-top/.test(c.getAttribute('style') ?? '') ; const line = [...c.querySelectorAll('*')].find(x => !x.textContent && /border-top/.test(x.getAttribute('style') ?? '')); if (line) { if (line.nextSibling || !line.previousSibling) o.rule = true; else o.under = true; } o.wide = /1\s*\/\s*-1/.test(css(c, 'grid-column')); o.align = css(c, 'text-align') || css(n, 'text-align') || 'left'; o.pad = long((css(c, 'padding').split(/\s+/)[1] ?? '0'), s.size, base.size); const k = c.cloneNode(true); k.style.display = ''; o.list = o.wide ? [] : runs(k, { ...base, ...s, root: base.root ?? base.size }); return o; });
+  return { grid: { cols, cells, gap: long(css(n, 'column-gap') || '0', s.size, base.size), tall: parseFloat(css(n, 'line-height')) || 1.3 }, ...s };
+}
+function measureGrid(r) {
+  const g = r.grid, k = g.cols.length, c = ctx0; let i = 0; g.rows = []; g.w = g.cols.map(w => w === 'auto' ? 0 : long(w, r.size, r.size));
+  for (const q of g.cells) { q.items = q.list.filter(x => !x.br && !(x.t === ' ' && q.list.length === 1)); let w = 2 * q.pad; for (const x of q.items) { if (x.grid) measureGrid(x); else { c.font = `${x.w} ${x.size}px ${FONT}`; x.wd = c.measureText(x.t ?? '').width; x.h = x.size * 1.2; } w += x.wd; } q.w = w; if (q.wide) { g.rows.push({ wide: q, h: 7 }); i = 0; continue; } if (i === 0) g.rows.push({ cells: [], h: r.size * g.tall }); const row = g.rows[g.rows.length - 1]; row.cells.push(q); row.h = Math.max(row.h, ...q.items.filter(x => x.grid).map(x => x.h)); if (g.cols[i] === 'auto') g.w[i] = Math.max(g.w[i], w); i = (i + 1) % k; }
+  r.pad = r.size * 0.18; r.wd = g.w.reduce((a, b) => a + b, 0) + g.gap * (k - 1) + 2 * r.pad; r.h = g.rows.reduce((a, x) => a + x.h, 0) + 5;
+}
+function paintGrid(c, r, x, cy) {
+  const g = r.grid; let y = cy - (r.h - 5) / 2; const bar = (a, b, t, col) => { c.strokeStyle = col; c.lineWidth = Math.max(1.6, r.size * 0.09); c.beginPath(); c.moveTo(a, t); c.lineTo(b, t); c.stroke(); };
+  for (const row of g.rows) { let u = x + r.pad; if (row.wide) bar(u, x + r.wd - r.pad, y + 3, '#f4f1ea'); else row.cells.forEach((q, i) => { const W = g.w[i], s = q.align === 'right' ? u + W - q.w + q.pad : q.align === 'center' ? u + (W - q.w) / 2 + q.pad : u + q.pad; if (q.rule) bar(u, u + W, y + 0.5, q.items[0]?.color ?? r.color); if (q.under) bar(u, u + W, y + row.h - 0.5, q.items[0]?.color ?? r.color); paint(c, { items: q.items }, s, y + row.h / 2 + (q.rule ? 1.5 : 0)); u += W + g.gap; }); y += row.h; }
+}
+
+function runs(html, base) { // HTML to a flat list: words, matrices, fractions, line breaks
+  const t = typeof html === 'string' ? document.createElement('template') : { content: html }, out = []; if (typeof html === 'string') t.innerHTML = html;
   const br = gap => { const l = out[out.length - 1]; if (!l) return; if (l.br) l.gap = Math.max(l.gap, gap); else out.push({ br: true, gap }); };
   const walk = (n, s) => {
-    if (n.nodeType === 3) { n.data.split(TEX).forEach((q, i) => { if (i % 2) out.push({ tex: q, ...s }); else for (const x of q.replace(/\s+/g, ' ').split(/( )/)) if (x) out.push({ t: x, ...s }); }); return; }
+    if (n.nodeType === 3) { n.data.split(TEX).forEach((q, i) => { if (i % 2) out.push({ tex: q, ...s }); else for (const x of q.replace(/[ \t\r\n]+/g, ' ').split(/( )/)) if (x) out.push({ t: x, ...s }); }); return; }
     if (n.nodeType !== 1 && n.nodeType !== 11) return;
     if (n.nodeType === 1) {
       s = { ...s }; const c = n.classList, tag = n.tagName;
       for (const k in HUE) if (c.contains(k)) s.color = HUE[k];
-      if (c.contains('mat')) { const k = +(/repeat\((\d+)/.exec(n.getAttribute('style'))?.[1] ?? 1), a = [...n.children].map(x => x.textContent), m = []; for (let i = 0; i < a.length; i += k) m.push(a.slice(i, i + k)); out.push({ m, ...s }); return; }
+      if (c.contains('mat')) { const k = +(/repeat\((\d+)/.exec(n.getAttribute('style'))?.[1] ?? 1), a = [...n.children].map(x => x.textContent), m = [], tones = [], ink = [...n.children].map(x => { for (const e of [x, x.firstElementChild]) if (e && e.textContent === x.textContent) { const v = css(e, 'color'); if (v.startsWith('#')) return v; for (const h in HUE) if (e.classList.contains(h)) return HUE[h]; } return null; }); for (let i = 0; i < a.length; i += k) { m.push(a.slice(i, i + k)); tones.push(ink.slice(i, i + k)); } out.push({ m, tones, ...s }); return; }
+      if (/inline-grid/.test(css(n, 'display'))) { rich(n, s, base); out.push(gridOf(n, s, base)); return; }
       if (tag === 'BR') { out.push({ br: true, gap: 0 }); return; }
       if (tag === 'IMG') { br(8); out.push({ pic: n.getAttribute('src'), ...s }); br(8); return; }
       if (tag === 'B' || tag === 'STRONG') s.w = 800; if (tag === 'I') { s.w = 700; s.color = HUE.g; }
       if (tag === 'H2') { s.w = 800; s.size *= 1.6; s.color = base.head ?? s.color; }
       if (tag === 'SMALL' || c.contains('sub') || c.contains('lead')) { s.size *= 0.84; s.color = base.soft ?? HUE.soft; }
+      rich(n, s, base); if (c.contains('good')) s.w = 800; if (c.contains('yes')) s.mark = '#6ff0b6'; if (c.contains('no')) s.mark = '#ff8f98'; if (tag === 'I' && s.mark) s.color = s.mark;
+      if (n.parentNode?.classList?.contains('chk') && tag !== 'I') { out.push({ t: '\u00a0', ...s }); n.childNodes.forEach(k => walk(k, s)); return; }
+      if (tag === 'SMALL' && n.closest('.chk')) { br(0); out.push({ t: '\u00a0\u00a0\u00a0\u00a0\u00a0', ...s }); n.childNodes.forEach(k => walk(k, s)); return; }
+      if (css(n, 'display') === 'block') { br(2); n.childNodes.forEach(k => walk(k, s)); br(2); return; }
       const gap = tag === 'LI' || tag === 'P' || tag === 'H2' ? 7 : 2;
       if (BLOCK.has(tag)) { br(gap); n.childNodes.forEach(k => walk(k, s)); br(gap); return; }
     }
     n.childNodes.forEach(k => walk(k, s));
   };
-  walk(t.content, { size: base.size, w: 500, color: base.color }); while (out.length && out[out.length - 1].br) out.pop(); return out;
+  walk(t.content, { size: base.size, w: base.w ?? 500, color: base.color }); while (out.length && out[out.length - 1].br) out.pop(); return out;
 }
 
 function layout(html, base, maxW) {
@@ -46,7 +73,8 @@ function layout(html, base, maxW) {
   for (const r of runs(html, base)) {
     if (r.br) { fresh(r.gap); continue; }
     const got = (r.tex || r.pic) && store.get(keyOf(r))?.got; if (r.tex && !got) { r.t = r.tex; missed.add(r.tex); }
-    if (r.pic) { if (!got) continue; const k = Math.min(maxW / got.w, 230 / got.h, 1.6); r.got = got; r.wd = got.w * k; r.h = got.h * k + 8; }
+    if (r.grid) measureGrid(r);
+    else if (r.pic) { if (!got) continue; const k = Math.min(maxW / got.w, 230 / got.h, 1.6); r.got = got; r.wd = got.w * k; r.h = got.h * k + 8; }
     else if (got) { r.got = got; r.wd = got.w; r.h = Math.max(r.size * 1.36, 2 * Math.max(got.h - got.drop - r.size * 0.33, got.drop + r.size * 0.33) + 4); }
     else if (r.m) { c.font = `600 ${r.size * 0.92}px ${FONT}`; r.cols = r.m[0].map((_, j) => Math.max(...r.m.map(q => c.measureText(q[j]).width))); r.wd = r.cols.reduce((a, b) => a + b, 0) + r.size * (0.9 + 0.55 * (r.cols.length - 1)); r.h = r.m.length * r.size * 1.14 + 6; }
     else { c.font = `${r.w} ${r.size}px ${FONT}`; r.wd = c.measureText(r.t).width; r.h = r.size * 1.36; if (r.t === ' ' && !l.items.length) continue; }
@@ -59,14 +87,15 @@ function layout(html, base, maxW) {
 
 function paint(c, line, x, cy) {
   for (const r of line.items) {
-    c.fillStyle = c.strokeStyle = r.color;
-    if (r.pic) { c.fillStyle = '#fffdf8'; c.beginPath(); c.roundRect(x, cy - r.h / 2, r.wd, r.h, 8); c.fill(); c.drawImage(r.got.img, x + 4, cy - r.h / 2 + 4, r.wd - 8, r.h - 8); }
+    c.fillStyle = c.strokeStyle = r.color; if (r.bg && r.t) { c.fillStyle = r.bg; c.beginPath(); c.roundRect(x - 2, cy - r.size * 0.62, r.wd + 4, r.size * 1.24, 4); c.fill(); c.fillStyle = r.color; }
+    if (r.grid) paintGrid(c, r, x, cy);
+    else if (r.pic) { c.fillStyle = '#fffdf8'; c.beginPath(); c.roundRect(x, cy - r.h / 2, r.wd, r.h, 8); c.fill(); c.drawImage(r.got.img, x + 4, cy - r.h / 2 + 4, r.wd - 8, r.h - 8); }
     else if (r.got) c.drawImage(r.got.img, x, cy + r.size * 0.38 + r.got.drop - r.got.h, r.got.w, r.got.h); // on the same baseline as the words
     else if (r.m) {
       const s = r.size, h = r.h - 6, a = x + s * 0.12, b = x + r.wd - s * 0.12, k = s * 0.16; c.lineWidth = s * 0.08; c.beginPath();
       c.moveTo(a + k, cy - h / 2); c.lineTo(a, cy - h / 2); c.lineTo(a, cy + h / 2); c.lineTo(a + k, cy + h / 2); c.moveTo(b - k, cy - h / 2); c.lineTo(b, cy - h / 2); c.lineTo(b, cy + h / 2); c.lineTo(b - k, cy + h / 2); c.stroke();
-      c.font = `600 ${s * 0.92}px ${FONT}`; c.textAlign = 'center'; r.m.forEach((q, i) => { let u = x + s * 0.45; q.forEach((v, j) => { c.fillText(v, u + r.cols[j] / 2, cy + (i - (r.m.length - 1) / 2) * s * 1.14 + s * 0.05); u += r.cols[j] + s * 0.55; }); });
-    } else { c.font = `${r.w} ${r.size}px ${FONT}`; c.textAlign = 'left'; c.fillText(r.t, x, cy + r.size * 0.05); }
+      c.font = `600 ${s * 0.92}px ${FONT}`; c.textAlign = 'center'; r.m.forEach((q, i) => { let u = x + s * 0.45; q.forEach((v, j) => { c.fillStyle = r.tones?.[i]?.[j] ?? r.color; c.fillText(v, u + r.cols[j] / 2, cy + (i - (r.m.length - 1) / 2) * s * 1.14 + s * 0.05); u += r.cols[j] + s * 0.55; }); });
+    } else { c.font = `${r.w} ${r.size}px ${FONT}`; c.textAlign = 'left'; c.globalAlpha = r.alpha ?? 1; c.fillText(r.t, x, cy + r.size * 0.05); if (r.strike) { c.lineWidth = Math.max(1.6, r.size * 0.09); c.beginPath(); c.moveTo(x - 1, cy + r.size * 0.04); c.lineTo(x + r.wd + 1, cy + r.size * 0.04); c.stroke(); } c.globalAlpha = 1; }
     x += r.wd;
   }
 }

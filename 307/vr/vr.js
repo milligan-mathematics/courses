@@ -1,11 +1,11 @@
-// Out of the Origin in a headset. The chapters, sounds and words come from the live game next door; this file supplies the VR screens.
+// A game in a headset. The chapters, sounds and words come from the live game next door; this file supplies the VR screens. The same file serves every game (see 153/vr/sync.py).
 import { toHTML, THREE } from '../out-of-the-origin/engine.js';
 import { Sound } from '../out-of-the-origin/audio.js';
 import { WORDS, CHAPTERS, GAME } from '../out-of-the-origin/words.js';
 import { HeadsetEngine } from './rig.js';
 import { Panel } from './panel.js';
 import { Stage } from './stage.js';
-import { tune, vrText } from './chapters.js';
+import { tune, vrText, TITLE } from './chapters.js';
 
 const $ = id => document.getElementById(id), read = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k))); } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
 const save = read(GAME.key, { done: [], words: [], sound: true, stars: {} }), pref = read('origin-vr-1', { snap: true, shade: true, sound: true }), store = () => { write(GAME.key, save); write('origin-vr-1', pref); }, params = new URLSearchParams(location.search);
@@ -70,7 +70,7 @@ const game = window.game = { engine, ui, sound, save, WORDS, THREE, chapter: 0, 
 const HOW = '<p><b class="g">Left stick</b> move &nbsp; <b class="g">Right stick</b> turn</p><p><b class="g">Right trigger</b> use or raise what you point at</p><p><b class="g">Left trigger</b> lower it, or take it back (hold either one to keep going)</p><p><b class="g">B</b> hint &nbsp; <b class="g">X</b> put a word card away</p><p><b class="g">Y</b> menu &nbsp; <b class="g">Grip</b> go faster</p>';
 const upto = () => CHAPTERS.find(c => !save.done.includes(c.id))?.id ?? 1, BACK = { id: 'pause', label: 'Back' }, foundWords = () => Object.keys(WORDS).filter(w => save.words.includes(w)), PAGE = 16; let wpage = 0;
 const MENUS = {
-  hello: () => ['<h2>Out of the Origin</h2>' + HOW + '<p class="soft">Sitting or standing both work. Point at a button and pull the trigger.</p>', [{ id: `go:${upto()}`, label: save.done.length ? `Continue: chapter ${upto()}` : 'Wake up', go: true }, { id: 'chapters', label: 'Chapters' }]],
+  hello: () => [`<h2>${TITLE}</h2>` + HOW + '<p class="soft">Sitting or standing both work. Point at a button and pull the trigger.</p>', [{ id: `go:${upto()}`, label: save.done.length ? `Continue: chapter ${upto()}` : GAME.begin ?? 'Wake up', go: true }, { id: 'chapters', label: 'Chapters' }]],
   pause: () => ['<h2>Paused</h2>' + HOW + `<p class="soft">${engine.rate()} frames a second</p>`, [{ id: 'resume', label: 'Keep going', go: true }, { id: `go:${game.chapter}:${game.tier}`, label: 'Restart' }, { id: 'chapters', label: 'Chapters' }, { id: 'words', label: `Field guide (${foundWords().length})` }, { id: 'center', label: 'Reset my height and place' }, { id: 'snap', label: `Turning: ${pref.snap ? 'in steps' : 'smooth'}` }, { id: 'shade', label: `Edges darken: ${pref.shade ? 'on' : 'off'}` }, { id: 'sound', label: `Sound: ${pref.sound ? 'on' : 'off'}` }, { id: 'leave', label: 'Leave VR' }]],
   chapters: () => ['<h2>Chapters</h2><p class="soft">All of them are open in VR.</p>', [...CHAPTERS.map(c => ({ id: `ch:${c.id}`, label: `${save.done.includes(c.id) ? '✓ ' : ''}${c.id}. ${c.name}` })), BACK]],
   ch: a => { const c = CHAPTERS[a - 1]; return [`<h2>${c.id}. ${c.name}</h2><p class="soft">${c.tag}</p>`, [{ id: `go:${a}`, label: 'Play the chapter', go: true }, ...(c.solo ? [] : [1, 2, 3].map(t => ({ id: `go:${a}:${t}`, label: `Practice, ${TIER[t]} ${stars(save.stars[`${a}-${t}`] ?? 0)}` }))), { id: 'chapters', label: 'Back' }]]; },
@@ -105,8 +105,8 @@ function frame(dt) {
   if (game.plateFor > 0) { game.plateFor -= dt; plate.material.opacity = Math.min(1, game.plateFor); if (game.plateFor <= 0) plate.set(''); }
   const l = e.hands.left; hand.visible = !!l?.grip.visible; if (hand.visible) { hand.position.copy(l.grip.position); hand.position.y += 0.075; v.copy(e.hp).sub(hand.position); hand.rotation.set(-Math.atan2(v.y, Math.hypot(v.x, v.z)), Math.atan2(v.x, v.z), 0); mapP.visible = mapB.visible = !!ui.mapOn; let y = ui.mapOn ? 0.176 : 0; y = stack(readP, y); stack(taskP, y); }
   // What the triggers would do: under the thing itself, or over the right hand when it works anywhere.
-  const t = e.target, a = t && lab(t.label), q = t?.actQ && lab(t.labelQ), both = a && q, says = [a && `<b class="g">${both ? 'Right trigger' : 'Trigger'}:</b> ${ui.html(a)}`, q && `<b class="g">Left trigger:</b> ${ui.html(q)}`].filter(Boolean).join('<br>'); tagP.set(t && !t.always ? says : ''); nearP.set(t?.always ? says : '');
-  if (tagP.visible) { tagP.position.copy(typeof t.pos === 'function' ? t.pos() : t.pos); const far = tagP.position.distanceTo(e.head); tagP.position.y -= t.aim ? far * 0.07 : 0.34; tagP.size(tagP.position.distanceTo(e.head) / 2.4).face(e.head); }
+  const t = e.target, a = t && lab(t.label), q = t?.actQ && lab(t.labelQ), both = a && q, says = [a && `<b class="g">${both ? 'Right trigger' : 'Trigger'}:</b> ${ui.html(a)}`, q && `<b class="g">Left trigger:</b> ${ui.html(q)}`].filter(Boolean).join('<br>'); const spot = t && !t.always && (typeof t.pos === 'function' ? t.pos() : t.pos), here = t && (t.always || spot.distanceTo(e.head) < 1.2); tagP.set(t && !here ? says : ''); nearP.set(here ? says : '');
+  if (tagP.visible) { tagP.position.copy(spot); const far = tagP.position.distanceTo(e.head); tagP.position.y -= t.aim ? far * 0.07 : 0.34; tagP.size(tagP.position.distanceTo(e.head) / 2.4).face(e.head); }
   const r = e.hands.right; if (nearP.visible && r?.grip.visible) { nearP.position.copy(r.grip.position); nearP.position.y += 0.09; nearP.face(e.hp); } else nearP.visible = false;
   if (!Object.keys(e.hands).length) { game.lonely = (game.lonely ?? 0) + dt; if (game.lonely > 4) { game.lonely = -20; ui.say('Pick up the two controllers to go on.'); } } else game.lonely = 0;
 }
