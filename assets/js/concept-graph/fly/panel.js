@@ -80,10 +80,13 @@ export class Panel extends THREE.Mesh {
   // width is the widest the text may run, in units of `unit` meters. anchor says which edge stays put when the text changes.
   constructor({ width = 460, unit = 0.0021, size = 20, bg = 'rgba(10,13,28,.86)', edge = 'rgba(160,172,220,.35)', color = '#f4f1ea', head, soft, align = 'left', anchor = 'center', pad = 18, cols = 1, order = 1000 } = {}) {
     super(new THREE.PlaneGeometry(1, 1).translate(0, PLANE[anchor], 0), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false }));
-    Object.assign(this, { o: { width, size, bg, edge, color, head, soft, align, pad, cols }, unit, cv: document.createElement('canvas'), html: null, buttons: [], hot: null, w: 0, h: 0 }); this.renderOrder = order; this.frustumCulled = false; this.visible = false; this.rotation.order = 'YXZ';
+    Object.assign(this, { o: { width, size, bg, edge, color, head, soft, align, pad, cols }, unit, cv: document.createElement('canvas'), html: null, buttons: [], hot: null, w: 0, h: 0 }); this.renderOrder = order; this.frustumCulled = false;
+    // The highlight is a frame of its own that slides over the buttons. Repainting the whole sheet for it cost a frame each time, which showed as a flicker.
+    this.frame = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { wh: { value: new THREE.Vector2(1, 1) } }, vertexShader: 'varying vec2 u; void main(){ u = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform vec2 wh; varying vec2 u; void main(){ vec2 q = abs(u * wh) - wh * .5 + 13.; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - 13., w = max(fwidth(d), .001); float in_ = 1. - smoothstep(-w, 0., d + .5), rim = in_ * smoothstep(-4. - w, -4., d); gl_FragColor = vec4(1., .81, .44, max(rim, in_ * .3));\n#include <colorspace_fragment>\n}' })); this.frame.renderOrder = order + 1; this.frame.frustumCulled = false; this.frame.visible = false; this.frame.raycast = () => {}; this.off = PLANE[anchor]; this.add(this.frame); this.visible = false; this.rotation.order = 'YXZ';
   }
   set(html, buttons = []) { // buttons: [{ id, label or html, go, head }]
-    this.visible = !!html || buttons.length > 0; const key = html + JSON.stringify(buttons.map(b => [b.id, b.label, b.html, b.head])) + this.hot; if (key === this.key) return this; this.key = key; this.html = html; this.buttons = buttons; if (this.visible) this.draw(); return this;
+    this.visible = !!html || buttons.length > 0; const key = html + JSON.stringify(buttons.map(b => [b.id, b.label, b.html, b.head])); if (key === this.key) return this; this.key = key; this.html = html; this.buttons = buttons; this.hot = null; this.frame.visible = false; if (this.visible) this.draw(); return this;
   }
   draw() {
     const o = this.o, k = 2, lines = layout(this.html, o, o.width), c = this.cv.getContext('2d'); let H = o.pad * 1.6; for (const l of lines) H += l.h + l.gap;
@@ -95,16 +98,16 @@ export class Panel extends THREE.Mesh {
     c.fillStyle = o.bg; c.strokeStyle = o.edge; c.lineWidth = 2; c.beginPath(); c.roundRect(1.5, 1.5, W - 3, H - 3, 13); c.fill(); c.stroke();
     let y = o.pad * 0.8; for (const l of lines) { y += l.gap; paint(c, l, o.align === 'center' ? (W - l.w) / 2 : o.pad, y + l.h / 2); y += l.h; }
     for (const b of this.buttons) {
-      const hot = this.hot === b.id, [x, t, w, h] = b.box; if (b.head) { c.fillStyle = HUE.g; c.font = `700 ${o.size * 0.86}px ${FONT}`; c.textAlign = 'left'; c.fillText(b.head, o.pad, b.headAt); }
-      if (b.lines) { c.fillStyle = hot ? '#4a4378' : 'rgba(58,52,92,.55)'; c.strokeStyle = hot ? '#ffc857' : 'rgba(200,190,220,.25)'; c.lineWidth = hot ? 3 : 1.5; c.beginPath(); c.roundRect(...b.box, 10); c.fill(); c.stroke(); let q = t + 8; for (const l of b.lines) { q += l.gap; paint(c, l, x + 13, q + l.h / 2); q += l.h; } continue; }
-      c.fillStyle = hot ? '#ffc857' : b.go ? '#ff8a3d' : '#262d52'; c.beginPath(); c.roundRect(...b.box, 10); c.fill(); c.fillStyle = hot || b.go ? '#1a0d03' : '#f4f1ea'; c.font = `700 ${o.size}px ${FONT}`; const mw = c.measureText(b.label).width; if (mw > w - 16) c.font = `700 ${o.size * (w - 16) / mw}px ${FONT}`; c.textAlign = 'center'; c.fillText(b.label, x + w / 2, t + h / 2 + 1);
+      const [x, t, w, h] = b.box; if (b.head) { c.fillStyle = HUE.g; c.font = `700 ${o.size * 0.86}px ${FONT}`; c.textAlign = 'left'; c.fillText(b.head, o.pad, b.headAt); }
+      if (b.lines) { c.fillStyle = 'rgba(58,52,92,.55)'; c.strokeStyle = 'rgba(200,190,220,.25)'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(...b.box, 10); c.fill(); c.stroke(); let q = t + 8; for (const l of b.lines) { q += l.gap; paint(c, l, x + 13, q + l.h / 2); q += l.h; } continue; }
+      c.fillStyle = b.go ? '#ff8a3d' : '#262d52'; c.beginPath(); c.roundRect(...b.box, 10); c.fill(); c.fillStyle = b.go ? '#1a0d03' : '#f4f1ea'; c.font = `700 ${o.size}px ${FONT}`; const mw = c.measureText(b.label).width; if (mw > w - 16) c.font = `700 ${o.size * (w - 16) / mw}px ${FONT}`; c.textAlign = 'center'; c.fillText(b.label, x + w / 2, t + h / 2 + 1);
     }
     this.tex.needsUpdate = true; this.w = W; this.h = H; this.size();
   }
   size(k = 1) { this.scale.set(this.w * this.unit * k, this.h * this.unit * k, 1); return this; }
   aim(uv) { // which button is under the pointer
-    const x = uv ? uv.x * this.w : -1, y = uv ? (1 - uv.y) * this.h : -1, b = this.buttons.find(({ box: q }) => q && x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3])?.id ?? null;
-    if (b !== this.hot) { this.hot = b; this.draw(); return true; } return false;
+    const x = uv ? uv.x * this.w : -1, y = uv ? (1 - uv.y) * this.h : -1, inside = ({ box: q }, m) => q && x > q[0] - m && x < q[0] + q[2] + m && y > q[1] - m && y < q[1] + q[3] + m, now = this.buttons.find(b => b.id === this.hot), hit = uv && now && inside(now, 7) ? now : this.buttons.find(b => inside(b, 0)), b = hit?.id ?? null; // a little stickiness, so a shaky hand on an edge doesn't blink
+    if (b === this.hot) return false; this.hot = b; this.frame.visible = !!hit; if (hit) { const [p, q, w, h] = hit.box; this.frame.position.set((p + w / 2) / this.w - 0.5, 0.5 - (q + h / 2) / this.h + this.off, 0.002); this.frame.scale.set(w / this.w, h / this.h, 1); this.frame.material.uniforms.wh.value.set(w, h); } return true;
   }
   face(head) { const d = head.clone().sub(this.position); this.rotation.set(-Math.atan2(d.y, Math.hypot(d.x, d.z)), Math.atan2(d.x, d.z), 0); return this; }
 }

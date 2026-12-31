@@ -79,7 +79,7 @@ export function setup(F) {
   e.onStrain = k => { F.haloMat.uniforms.cap.value = [260, 200, 130, 80][k]; F.dust.visible = k < 2; }; // a slower headset gets smaller glows
 
   /* ---------- coming and going ---------- */
-  e.set.snap = pref.vrsnap ?? true; e.set.shade = pref.vrshade ?? true; const cam = e.camera, flat = [cam.near, cam.far, 62];
+  e.set.snap = pref.vrsnap ?? true; e.set.shade = pref.vrshade ?? true; const cam = e.lens, flat = [cam.near, cam.far, 62];
   e.onReady = () => { e.faceYaw(e.p.yaw); vr.first = !F.now().here && !vr.been; vr.been = true; vr.moved = true; menu = null; openMenu(vr.first ? 'hello' : 'pause'); };
   e.renderer.xr.addEventListener('sessionstart', () => { cam.near = 0.05; cam.far = 4200 / F.S; F.haloMat.uniforms.s.value = F.S; e.scene.fog.density *= F.S; e.level.speed = 36; const n = F.now().here; if (n) F.info(n); });
   e.renderer.xr.addEventListener('sessionend', () => { cam.near = flat[0]; cam.far = flat[1]; F.haloMat.uniforms.s.value = 1; e.scene.fog.density /= F.S; e.level.speed = flat[2]; e.hold = 0; menu = null; menuP.set(''); boards.visible = stage.visible = hand.visible = tagP.visible = false; e.paused = true; sound.hush(true); $('hud').hidden = true; $('title').hidden = false; $('vr').textContent = 'Go back in'; const n = F.now().here; if (n) F.info(n); });

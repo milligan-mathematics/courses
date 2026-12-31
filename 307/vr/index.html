@@ -1,6 +1,6 @@
 ---
 layout: null
-title: "Out of the Origin in VR (test)"
+title: "Out of the Origin in VR"
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -8,7 +8,7 @@ title: "Out of the Origin in VR (test)"
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Out of the Origin in VR (test) - Milligan Mathematics</title>
+<title>Out of the Origin in VR - Milligan Mathematics</title>
 <meta name="theme-color" content="#05060f">
 <link rel="stylesheet" href="vr.css?v={{ site.time | date: '%s' }}">
 </head>
@@ -16,7 +16,7 @@ title: "Out of the Origin in VR (test)"
 <canvas id="view" aria-hidden="true"></canvas>
 <main id="title">
   <h1>Out of the Origin</h1>
-  <p class="sub">Chapter 1 in VR. This is a test.</p>
+  <p class="sub">All nineteen chapters, in VR.</p>
   <p id="wait">Looking for a headset...</p>
   <button type="button" id="enter" hidden>Enter VR</button>
   <p id="nope" hidden>This browser has no VR headset. Open this same page in the browser on your Meta Quest and an "Enter VR" button will appear here.</p>
@@ -25,18 +25,20 @@ title: "Out of the Origin in VR (test)"
   <dl>
     <dt>Left stick</dt><dd>move</dd>
     <dt>Right stick</dt><dd>turn</dd>
-    <dt>Right trigger</dt><dd>take what you point at</dd>
+    <dt>Right trigger</dt><dd>use or raise what you point at</dd>
+    <dt>Left trigger</dt><dd>lower it, or take it back</dd>
     <dt>B</dt><dd>hint</dd>
     <dt>X</dt><dd>put a word card away</dd>
-    <dt>Y</dt><dd>menu, comfort settings, leave VR</dd>
+    <dt>Y</dt><dd>menu, chapters, comfort settings, leave VR</dd>
     <dt>Grip</dt><dd>go faster</dd>
   </dl>
-  <p class="small">Sit or stand with a little room around you. If you feel queasy, press Y and leave VR. Built with AI (Claude) for MATH 307.<br><a href="../out-of-the-origin/">Play the full game on a computer</a></p>
+  <p class="small">Sit or stand with a little room around you. If you feel queasy, press Y and leave VR. Built with AI (Claude) for MATH 307.<br><a href="../out-of-the-origin/">Play on a computer instead</a></p>
 </main>
 <p id="lost" class="oops" hidden>The picture stopped. If it doesn't come back in a moment, reload the page.</p>
 <p id="nogl" class="oops" hidden>This browser can't draw 3D pictures, which this page needs.</p>
 <p id="goal" hidden></p><canvas id="map" width="360" height="360" hidden></canvas>
 <noscript><p class="oops">This page needs JavaScript.</p></noscript>
+<script type="importmap">{ "imports": { "./rig.js": "./rig.js?v={{ site.time | date: '%s' }}", "./panel.js": "./panel.js?v={{ site.time | date: '%s' }}", "./stage.js": "./stage.js?v={{ site.time | date: '%s' }}", "./chapters.js": "./chapters.js?v={{ site.time | date: '%s' }}" } }</script>
 <script type="module" src="vr.js?v={{ site.time | date: '%s' }}"></script>
 </body>
 </html>
