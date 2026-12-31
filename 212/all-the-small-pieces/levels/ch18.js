@@ -2,9 +2,10 @@
 // The x-axis is the swept path. Past the radius of convergence the pillars grow, and the ice gives way.
 import { Level, THREE, COL, wordGate, stone, pick, int, shuffle, clamp, treeGeo } from '../common.js';
 import { glow, glowMat, sign, num, rng, bake, merge, solid, at, tube, dots } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { lit, chart, wire, frac, sup, fact } from '../calc.js';
 
-const U = 4, N = 44, V3 = (x, y, z) => new THREE.Vector3(x, y, z), half = x => Math.round(x * 2) / 2, INF = Infinity, touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const U = 4, N = 44, V3 = (x, y, z) => new THREE.Vector3(x, y, z), half = x => Math.round(x * 2) / 2, INF = Infinity, touch = isTouch;
 const big = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; if (a >= 1e6) { const e = Math.floor(Math.log10(a)); return `${s}${(a / 10 ** e).toFixed(0)}·10${sup(e)}`; } return s + (a >= 100 ? Math.round(a).toLocaleString('en-US') : a.toFixed(2)); };
 
 /* ---------- one family of power series ----------

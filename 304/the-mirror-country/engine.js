@@ -1,6 +1,7 @@
 // Engine: renderer, first-person controls, tweens, and the shared building blocks (arrows, grids, signs, sky).
 // Math coordinates are (x, y, z) with z up, as in class. M() converts them to three.js coordinates.
 import * as THREE from './three.module.min.js';
+import { isTouch } from './touch.js';
 export { THREE };
 
 export const COL = {
@@ -282,7 +283,7 @@ export class Engine {
     const up = e => { const t = touches.get(e.pointerId); if (t?.stick) this.stick.x = this.stick.y = 0; touches.delete(e.pointerId); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   }
-  lock() { if (matchMedia('(pointer: coarse)').matches || !this.canvas.requestPointerLock) return; try { const r = this.canvas.requestPointerLock(); r?.catch?.(() => {}); } catch { /* dragging still works */ } }
+  lock() { if (isTouch() || !this.canvas.requestPointerLock) return; try { const r = this.canvas.requestPointerLock(); r?.catch?.(() => {}); } catch { /* dragging still works */ } }
   unlock() { this.locked = false; if (document.pointerLockElement) document.exitPointerLock(); }
   lookBy(dy, dp) { if (this.frozen && !this.level?.lookWhileFrozen) return; this.p.yaw += dy; this.p.pitch = clamp(this.p.pitch + dp, -1.5, 1.5); }
   // Direction of the gaze as a math vector (x, y, z), length 1.

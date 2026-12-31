@@ -2,10 +2,11 @@
 // then the same blocks lie beside a curve on the long breakwater: over it or under it, and they share its fate.
 import { Level, THREE, COL, wordGate, pick, int, clamp, treeGeo } from '../common.js';
 import { glow, glowMat, sign, num, rng, solid, bake, merge, at } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { lit, frame, loft, Pieces, wire, region, integrate, frac, sup, sub, gcd } from '../calc.js';
 import { Dials } from '../dials.js';
 
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z), touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches, dec = (x, d = 2) => x.toFixed(d).replace('-', '−');
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z), touch = isTouch, dec = (x, d = 2) => x.toFixed(d).replace('-', '−');
 const TOY = [0xe2513f, 0xf5bd3d, 0x3f82d6, 0xf6f0e2], OR = [0xff8f45, 0xf0702e], LEN = 6, near = (a, b, e = 1e-6) => Math.abs(a - b) < e, H = n => { let s = 0; for (let i = 1; i <= n; i++) s += 1 / i; return s; };
 const pw = (b, p) => (p === 1 ? b : Number.isInteger(p) ? b + sup(p) : `${b}^${p}`), plus = k => (k ? ` ${k > 0 ? '+' : '−'} ${Math.abs(k)}` : ''), co = (c, t) => (c === 1 ? t : c + t);
 

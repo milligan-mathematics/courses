@@ -2,11 +2,12 @@
 // The first bridge runs north, away from you. All the others hang across the second gorge and run left to right, so you see them from the side. A lantern on a cable follows you along the rim.
 import { Level, THREE, COL, wordGate, pick, int, shuffle, clamp } from '../common.js';
 import { glow, glowMat, sign, num, rng, solid, smooth } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { treeGeo } from '../common.js';
 import { lit, frame, loft, Pieces, chart, wire, frac, sup, gcd } from '../calc.js';
 import { Dials } from '../dials.js';
 
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z), touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches, dec = (x, d = 2) => x.toFixed(d).replace('-', '−');
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z), touch = isTouch, dec = (x, d = 2) => x.toFixed(d).replace('-', '−');
 const GOLD = [0xffcf5c, 0xf2a93b], BLUE = [0x45cfe4, 0x2aa3c4], Z2 = -62, X0 = -14, UU = 2, MAX = 14, exp = (s = 0) => 'ⁿ' + (s ? (s > 0 ? '⁺' : '') + sup(s) : '');
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e, half = x => near(x * 2, Math.round(x * 2)), par = (p, q) => (q === 1 ? num(p) : `(${frac(p, q)})`), opp = (p, q) => (p < 0 ? `(${frac(p, q)})` : frac(p, q)); // a fraction on top of another gets parentheses; after a minus sign only a negative one does
 

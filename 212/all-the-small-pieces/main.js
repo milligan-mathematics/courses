@@ -3,12 +3,13 @@ import { Engine, toHTML, THREE } from './engine.js';
 import { Sound } from './audio.js';
 import { WORDS, CHAPTERS, GAME } from './words.js';
 import { Board } from './board.js';
+import { isTouch } from './touch.js';
 
 const $ = id => document.getElementById(id), KEY = GAME.key, BASE = document.body.dataset.base ?? '';
 const save = Object.assign({ done: [], words: [], sound: true, sens: 1, invert: false, gentle: false, all: false, stars: {} }, read());
 function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private window: play without saving */ } }
-const built = c => !CHAPTERS.find(x => x.id === c)?.soon, total = Object.values(WORDS).filter(w => built(w.ch)).length, touch = matchMedia('(pointer: coarse)').matches;
+const built = c => !CHAPTERS.find(x => x.id === c)?.soon, total = Object.values(WORDS).filter(w => built(w.ch)).length;
 
 const ui = {
   html: t => typeof t === 'string' && t.startsWith('<') ? t : toHTML(t),
@@ -26,7 +27,7 @@ const ui = {
   prompt(t) { if (t !== this.lastPrompt) { this.lastPrompt = t; $('prompt').innerHTML = t; $('prompt').hidden = !t; } },
   cards: [], shownFor: 0,
   card(id) { this.cards.push(id); if (this.cards.length === 1) this.flip(); },
-  flip() { const id = this.cards[0], w = WORDS[id], c = $('card'); this.shownFor = 0; if (!id) { c.hidden = true; return; } c.innerHTML = `<p class="felt">${toHTML(w.felt)}</p><p class="lead">The word for that:</p><h2>${id}</h2><p class="def">${toHTML(w.def)}</p><button type="button" id="cardok">${touch ? 'Got it' : 'Enter: got it'}</button>`; c.hidden = false; c.classList.remove('in', 'small'); void c.offsetWidth; c.classList.add('in'); $('cardok').onclick = () => this.nextCard(); },
+  flip() { const id = this.cards[0], w = WORDS[id], c = $('card'); this.shownFor = 0; if (!id) { c.hidden = true; return; } c.innerHTML = `<p class="felt">${toHTML(w.felt)}</p><p class="lead">The word for that:</p><h2>${id}</h2><p class="def">${toHTML(w.def)}</p><button type="button" id="cardok"><span class="keys-only">Enter: got it</span><span class="touch-only">Got it</span></button>`; c.hidden = false; c.classList.remove('in', 'small'); void c.offsetWidth; c.classList.add('in'); $('cardok').onclick = () => this.nextCard(); },
   nextCard() { this.cards.shift(); this.flip(); },
   map(on) { $('map').hidden = !on; return $('map'); },
   clear() { this.queue = []; this.until = 0; $('say').hidden = true; this.read(''); this.map(false); this.prompt(''); this.goal(''); $('hint').hidden = true; $('extra').hidden = true; },
@@ -73,7 +74,7 @@ const open = n => built(n) && (save.all || n === 1 || save.done.includes(n) || s
 
 function pauseMenu() {
   $('menu').innerHTML = `<div class="sheet narrow"><h2>Paused</h2><div class="stack"><button class="go" data-a="resume">Keep going</button><button data-a="restart">Restart this chapter</button><button data-a="chapters">Chapters</button><button data-a="words">Field guide</button></div>
-    <h3>Controls</h3><p class="keys">${touch ? 'Drag on the left side to move and on the right side to look. Tap the round buttons to use things.' : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp; <kbd>Shift</kbd> faster &nbsp; mouse or arrow keys look<br><kbd>E</kbd> or click: use &nbsp; <kbd>Q</kbd> undo or take away (hold either one to keep going)<br><kbd>B</kbd> whiteboard &nbsp; <kbd>H</kbd> hint &nbsp; <kbd>L</kbd> field guide &nbsp; <kbd>M</kbd> sound &nbsp; <kbd>Esc</kbd> pause'}</p>
+    <h3>Controls</h3><p class="keys"><span class="touch-only">Drag on the left side to move and on the right side to look. Tap the round buttons to use things.</span><span class="keys-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp; <kbd>Shift</kbd> faster &nbsp; mouse or arrow keys look<br><kbd>E</kbd> or click: use &nbsp; <kbd>Q</kbd> undo or take away (hold either one to keep going)<br><kbd>B</kbd> whiteboard &nbsp; <kbd>H</kbd> hint &nbsp; <kbd>L</kbd> field guide &nbsp; <kbd>M</kbd> sound &nbsp; <kbd>Esc</kbd> pause</span></p>
     <h3>Settings</h3><label><input type="checkbox" id="s-sound" ${save.sound ? 'checked' : ''}> Sound</label><label><input type="checkbox" id="s-gentle" ${save.gentle ? 'checked' : ''}> Gentle motion (fewer camera effects)</label><label><input type="checkbox" id="s-inv" ${save.invert ? 'checked' : ''}> Flip up and down when looking</label><label>Look speed <input type="range" id="s-sens" min="0.4" max="2.2" step="0.1" value="${save.sens}"></label></div>`;
   $('s-sound').onchange = e => { save.sound = sound.toggle(e.target.checked); store(); }; $('s-gentle').onchange = e => { save.gentle = engine.gentle = e.target.checked; store(); }; $('s-inv').onchange = e => { save.invert = engine.invert = e.target.checked; store(); }; $('s-sens').oninput = e => { save.sens = engine.sens = +e.target.value; store(); };
   show('menu');
@@ -114,11 +115,11 @@ if (engine) {
   $('btnE').onclick = () => use(false); $('btnQ').onclick = () => use(true);
   // Holding E or Q keeps turning a dial: anything that has both an E and a Q action, as long as you stay on it.
   const hold = { q: null, it: null, t: 0 }, pad = new Set(); for (const [b, k] of [['btnE', 'KeyE'], ['btnQ', 'KeyQ']]) { $(b).addEventListener('pointerdown', () => pad.add(k)); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $(b).addEventListener(ev, () => pad.delete(k)); }
-  setInterval(() => { const down = k => engine.keys.has(k) || pad.has(k), q = down('KeyE') ? 'e' : down('KeyQ') ? 'q' : null, it = engine.target; if (engine.paused || !q || !it?.act || !it.actQ || it.once || it !== hold.it || q !== hold.q) { Object.assign(hold, { q, it, t: 0 }); return; } if (++hold.t > 5) use(q === 'q'); }, 110); if (touch) document.body.classList.add('touch');
+  setInterval(() => { const down = k => engine.keys.has(k) || pad.has(k), q = down('KeyE') ? 'e' : down('KeyQ') ? 'q' : null, it = engine.target; if (engine.paused || !q || !it?.act || !it.actQ || it.once || it !== hold.it || q !== hold.q) { Object.assign(hold, { q, it, t: 0 }); return; } if (++hold.t > 5) use(q === 'q'); }, 110); const hands = () => document.body.classList.toggle('touch', isTouch()); hands(); addEventListener('handchange', hands);
   let last = performance.now(); setInterval(() => { // HUD at 10 frames a second; the picture has its own loop
     const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; if (engine.paused) return; ui.tick(dt);
     if (ui.cards.length) { ui.shownFor += dt; $('card').classList.toggle('small', ui.shownFor > 14); if (ui.shownFor > (ui.cards.length > 1 ? 14 : 40)) ui.nextCard(); } // a card folds down to its word, then leaves
-    const t = engine.target, lab = x => typeof x === 'function' ? x() : x; let h = '';
+    const t = engine.target, touch = isTouch(), lab = x => typeof x === 'function' ? x() : x; let h = '';
     if (t) { const a = lab(t.label), q = t.actQ && lab(t.labelQ); h = [a && `${touch ? '' : '<kbd>E</kbd> '}${ui.html(a)}`, q && `${touch ? '' : '<kbd>Q</kbd> '}${ui.html(q)}`].filter(Boolean).join('<br>'); }
     ui.prompt(h); $('btnE').classList.toggle('lit', !!t?.act); $('btnQ').hidden = !t?.actQ;
   }, 100);

@@ -1,5 +1,6 @@
 // The whiteboard. B opens it over the world, next to the numbers; when you close it, it stands behind you with your work on it.
 import { THREE, bake, merge, solid, at, drawText, measureText } from './engine.js';
+import { isTouch } from './touch.js';
 
 const W = 1600, H = 1000, INK = ['#1b1d2b', '#c2500a', '#0b7285'], SIZE = 38, $ = id => document.getElementById(id);
 
@@ -20,7 +21,7 @@ export function lines(el) {
 
 export class Board {
   constructor(game) {
-    this.g = game; this.items = []; this.pages = new Map(); this.key = ''; this.tool = matchMedia('(pointer: coarse)').matches ? 'pen' : 'text'; this.color = INK[0]; this.isOpen = false; this.stand = null;
+    this.g = game; this.items = []; this.pages = new Map(); this.key = ''; this.tool = isTouch() ? 'pen' : 'text'; addEventListener('handchange', () => { if (!this.isOpen) this.tool = isTouch() ? 'pen' : 'text'; }); this.color = INK[0]; this.isOpen = false; this.stand = null;
     const el = this.el = $('board'); el.innerHTML = `<div class="bar" role="toolbar" aria-label="Whiteboard tools">${[['text', 'Type'], ['pen', 'Draw'], ['erase', 'Erase']].map(([k, t]) => `<button type="button" data-tool="${k}">${t}</button>`).join('')}<span class="inks">${INK.map((c, i) => `<button type="button" data-ink="${c}" style="--c:${c}" aria-label="${['Black', 'Orange', 'Blue'][i]} ink"></button>`).join('')}</span><button type="button" data-do="copy">Copy the numbers</button><button type="button" data-do="undo">Undo</button><button type="button" data-do="clear">Clear</button><button type="button" class="go" data-do="close">Done</button></div><div class="paper"><canvas aria-label="Whiteboard"></canvas><p class="tip"></p></div>`;
     this.cv = el.querySelector('canvas'); this.ctx = this.cv.getContext('2d'); this.paper = el.querySelector('.paper'); this.tip = el.querySelector('.tip');
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.tool) this.tool = d.tool; if (d.ink) { this.color = d.ink; if (this.tool === 'erase') this.tool = 'pen'; } this.finish(); if (d.do) this[d.do](); this.bar(); });

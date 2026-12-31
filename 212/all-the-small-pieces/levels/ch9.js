@@ -2,11 +2,12 @@
 // x runs along the road. Your own x is xo + dir·(distance walked north)/U; rides change xo, so the player stays near the origin however large b gets.
 import { Level, THREE, COL, wordGate, stone, pick, int, shuffle, clamp, pedestal } from '../common.js';
 import { glow, sign, num, rng, bake, merge, solid, at, dots } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { integrate, frac, gcd, sup } from '../calc.js';
 import { Dials } from '../dials.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), dec = (x, d = 2) => x.toFixed(d).replace('-', '−'), big = x => Math.round(x).toLocaleString('en-US'), isInt = x => Math.abs(x - Math.round(x)) < 1e-9, INF = 1e18, WX = 7, LEAD = 6, near = (u, v, e = 1e-4) => Math.abs(u - v) < e * Math.max(1, Math.abs(v));
-const touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches, U_ = s => `<span class="u">${s}</span>`, V_ = s => `<span class="v">${s}</span>`, G_ = s => `<span class="g">${s}</span>`;
+const touch = isTouch, U_ = s => `<span class="u">${s}</span>`, V_ = s => `<span class="v">${s}</span>`, G_ = s => `<span class="g">${s}</span>`;
 const PT = { '1/2': '√x', '1/3': '∛x', '2/3': '∛(x²)', '3/2': 'x√x', '4/3': 'x∛x', '5/2': 'x²√x', '3/4': '⁴√(x³)', '1/4': '⁴√x' }, pt = (n, d = 1) => (d === 1 ? (n === 1 ? 'x' : 'x' + sup(n)) : d === 10 ? `x^${n / 10}` : PT[`${n}/${d}`]), over = (c, t) => (['x√x', 'x∛x', 'x²√x'].includes(t) ? `${c}/(${t})` : `${c}/${t}`), k1 = k => (k === 1 ? '' : k);
 // Pieces that halve toward the trouble (or double toward ∞), so any tail or spike can be added up by machine: a number, or Infinity.
 function numeric(f, a, b, bad = []) {

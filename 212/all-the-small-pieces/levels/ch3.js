@@ -2,10 +2,11 @@
 // A Span is one curve hung across a gap. It runs north ('n', x away from you) or east ('e', x to the right), at the same scale both ways, so every length is true.
 import { Level, THREE, COL, wordGate, stone, pick, int, shuffle, clamp } from '../common.js';
 import { glow, glowMat, sign, num, rng, bake, merge, solid, at, smooth, tube, dots } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { lit, Pieces, chart, wire, integrate, frac, sup, gcd } from '../calc.js';
 import { Dials } from '../dials.js';
 
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z), dec = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace('-', '−'), OR = 0xffa364, GR = COL.w, WOOD = 0xffffff, touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z), dec = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace('-', '−'), OR = 0xffa364, GR = COL.w, WOOD = 0xffffff, touch = isTouch;
 // Text with real exponents: e^(x/12) becomes e with a raised x/12. Starts with a tag, so the subtitles and hints show it as HTML. The hidden ^( ) is for the whiteboard, which copies plain text.
 const UP = '<sup><i style="font-size:0">^(</i>$1<i style="font-size:0">)</i></sup>', rich = t => `<span>${t.replace(/\^\(([^()]*)\)/g, UP).replace(/\*(.+?)\*/g, '<b>$1</b>')}</span>`;
 const isInt = x => Math.abs(x - Math.round(x)) < 1e-9, hyp = Math.hypot;

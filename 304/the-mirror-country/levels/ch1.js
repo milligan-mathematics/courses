@@ -2,10 +2,11 @@
 // The meadow and the ball are the SAME ground. Every blade of it is stored by its walking distance and direction from the post, and one number (kap, the bend) lays it flat or rolls it up into a ball.
 import { Level, THREE, COL, css, M, wordGate, minimap, pick, int, clamp, treeGeo } from '../common.js';
 import { rng, sign, glow, glowMat, bake, merge, solid, at, tube, smooth } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { Globe } from '../curve.js';
 import { figureGeo } from './ch5.js';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z), DEG = Math.PI / 180, R = 14, FY = 11, UPV = V(0, 1, 0), mod = (a, n) => ((a % n) + n) % n, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), touch = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
+const V = (x, y, z) => new THREE.Vector3(x, y, z), DEG = Math.PI / 180, R = 14, FY = 11, UPV = V(0, 1, 0), mod = (a, n) => ((a % n) + n) % n, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), touch = isTouch;
 const words = ms => ms.reduce((s, m) => s + Math.max(3.4, String(m).split(/\s+/).length * 0.36) + 0.15, 0), n1 = x => (Math.round(x * 10) / 10).toFixed(1);
 // The ball is 360 paces around, so a pace is one degree of walking. spot(lat, lon): paces north of the fence, and the mark along it.
 const spot = (lat, lon) => { const a = lat * DEG, b = lon * DEG; return V(Math.cos(a) * Math.cos(b), Math.sin(a), -Math.cos(a) * Math.sin(b)); }, N = V(0, 1, 0), latOf = P => Math.asin(clamp(P.y, -1, 1)) / DEG, lonOf = P => mod(Math.atan2(-P.z, P.x) / DEG, 360);

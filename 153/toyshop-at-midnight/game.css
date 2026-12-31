@@ -54,6 +54,7 @@ kbd { display: inline-block; min-width: 1.6em; text-align: center; font-family: 
 #extra small { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
 #pads { display: none; position: absolute; right: 22px; bottom: 26px; gap: 14px; }
 .touch #pads { display: flex; }
+body:not(.touch) .touch-only, .touch .keys-only { display: none; }
 #pads button { width: 68px; height: 68px; border-radius: 50%; font-size: 22px; opacity: .65; }
 #pads .lit { background: var(--orange); color: #1a0d03; opacity: 1; }
 .touch #map { bottom: 112px; width: 150px; height: 150px; }

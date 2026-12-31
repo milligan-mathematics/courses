@@ -4,9 +4,10 @@
 // that puts it less than half a turn from the player. T < 360: some things are seen twice. T > 360: some can't be seen at all. (c) The wraparound screen, drawn as endless copies.
 import { Level, THREE, COL, css, M, wordGate, minimap, pick, int, clamp, treeGeo, shuffle } from '../common.js';
 import { rng, sign, bake, merge, solid, at, tube } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { figureGeo } from './ch5.js';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z), DEG = Math.PI / 180, mod = (a, n) => ((a % n) + n) % n, wrap = a => mod(a + 180, 360) - 180, touch = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
+const V = (x, y, z) => new THREE.Vector3(x, y, z), DEG = Math.PI / 180, mod = (a, n) => ((a % n) + n) % n, wrap = a => mod(a + 180, 360) - 180, touch = isTouch;
 const words = ms => ms.reduce((s, m) => s + Math.max(3.4, String(m).split(/\s+/).length * 0.36) + 0.15, 0), polar = (r, a, y = 0) => V(r * Math.cos(a * DEG), y, -r * Math.sin(a * DEG));
 const inner = n => 180 - 360 / n, NAME = { 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: 'dodecagon' }, HUE = { 3: 0xff9a5c, 4: 0x6cbfe6, 5: 0xb497e8, 6: 0x7fcf8c, 8: 0xf2c34e, 9: 0xf08fb0, 10: 0xf08fb0, 12: 0xf08fb0 }, typeOf = T => (T < 360 ? 'cone' : T > 360 ? 'saddle' : 'flat'), num1 = x => String(Math.round(x * 100) / 100);
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;

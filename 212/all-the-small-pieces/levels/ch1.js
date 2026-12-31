@@ -2,10 +2,11 @@
 // Every stone stands in a frame(): x runs away from the player (north), y to the left, z up. The plane of light is LEAD meters ahead, so you always see its face.
 import { Level, THREE, COL, M, wordGate, stone, pick, int, shuffle, clamp } from '../common.js';
 import { glow, glowMat, sign, num, rng, bake, merge, solid, at, smooth, tube, dots } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { lit, frame, loft, Pieces, chart, wire, integrate, frac, piText } from '../calc.js';
 import { Dials } from '../dials.js';
 
-const LEAD = 5, WHITE = 0xfff8ef, OR = '#ffa364', touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const LEAD = 5, WHITE = 0xfff8ef, OR = '#ffa364', touch = isTouch;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, dec = (x, d = 2) => x.toFixed(d).replace('-', '−');
 
 /* ---------- practice: one family of stones ----------

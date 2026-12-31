@@ -2,9 +2,10 @@
 // plane() makes that sheet of sky: pt(x, y) is the world place of a math point. A curve is { x: fn, y: fn }, and a fn is plain data: { p: [c0, c1, c2, c3] } or { c, A, w, f: 'cos' | 'sin' }.
 import { Level, THREE, COL, css, M, wordGate, pick, int, shuffle, clamp } from '../common.js';
 import { glow, glowMat, sign, num, rng, bake, merge, solid, at, smooth, tube, dots } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { lit, wire, chart, integrate, frac } from '../calc.js';
 
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, CY = '#8fe6f5', OR = '#ffb27a', GROUND = -45, dec = (x, d = 2) => x.toFixed(d).replace(/^-(?=0\.?0*$)/, '').replace('-', '−'), touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, CY = '#8fe6f5', OR = '#ffb27a', GROUND = -45, dec = (x, d = 2) => x.toFixed(d).replace(/^-(?=0\.?0*$)/, '').replace('-', '−'), touch = isTouch;
 const is = (x, d = 2) => (Math.abs(x - +x.toFixed(d)) < 1e-9 ? '= ' : '≈ ') + dec(x, d), par = s => (String(s).startsWith('−') ? `(${s})` : s); // "= 1.50" when that is exact, "≈ 1.57" when it is rounded
 
 /* ---------- functions of t as plain data ---------- */

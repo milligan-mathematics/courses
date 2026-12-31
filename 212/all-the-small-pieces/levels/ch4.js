@@ -2,11 +2,12 @@
 // Then the trading desks: two factors on plinths. Make one of them u (it gets differentiated) and the other becomes dv (it gets integrated); the ledger overhead keeps the books.
 import { Level, THREE, COL, wordGate, stone, pick, int, shuffle, clamp } from '../common.js';
 import { glow, sign, num, rng, bake, merge, solid, at, smooth, tube, dots } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { lit, Pieces, chart, wire, region, integrate, frac, sup, gcd } from '../calc.js';
 import { Dials } from '../dials.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), dec = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace('-', '−'), OR = 0xff8a3d, BL = 0x1fa9c9, LN3 = Math.log(3), hyp = Math.hypot;
-const touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const touch = isTouch;
 
 /* ---------- factors: xⁿ, ln x, e^(ax), sin ax, cos ax ----------
    A state is c · f1 · f2 with c = [p, q]. Differentiating or integrating a factor gives a number times another factor. */

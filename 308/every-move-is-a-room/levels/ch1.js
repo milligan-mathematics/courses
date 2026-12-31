@@ -2,10 +2,11 @@
 // State: a permutation of the corners. Doing move m after state g gives m·g (right to left, as in Judson), so the newest move is written on the left.
 import { Level, THREE, COL, css, wordGate, pick, int, shuffle, treeGeo } from '../common.js';
 import { glow, glowMat, dots, sign, bake, merge, solid, at, rng } from '../engine.js';
+import { isTouch } from '../touch.js';
 import A from '../groups.js';
 
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0), R = 5.9, TY = -2.5, IN = 8.7, OUT = 13.2, RL = 9.3, PI = Math.PI; // size of the triangle, its height, the walkway, the ring of lanterns
-const CORNER = [0xff8a3d, 0x39c6dc, 0x3ddc97, 0xffc857, 0xb79cff, 0xff6b8a], ABC = 'ABCDEF', touch = () => matchMedia('(pointer: coarse)').matches;
+const CORNER = [0xff8a3d, 0x39c6dc, 0x3ddc97, 0xffc857, 0xb79cff, 0xff6b8a], ABC = 'ABCDEF', touch = isTouch;
 const PLAIN = ['do nothing', 'turn', 'turn back', 'sun flip', 'stone flip', 'tree flip'], the = m => m === 0 ? 'do nothing' : `the ${PLAIN[m]}`; // D(3) in the library's order: e, r, r², s, rs, r²s
 const spot = (a, r, y = 0) => new V3(r * Math.sin(a), y, -r * Math.cos(a)); // a is measured clockwise from north
 export const flipAngle = (n, k) => { const a = PI * k / n; return k % 2 ? a + PI : a; }; // where the lantern of r^k s stands: on its line, on alternating ends

@@ -2,11 +2,12 @@
 // dusk(), grass(), Knob, Gem and pace() are used by chapter 2 as well.
 import { Level, THREE, COL, wordGate, pick, int, shuffle, pedestal } from '../common.js';
 import { glow, sign, tube, num, rng, bake, merge, solid, at, glowMat, dots, smooth, css } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { ribbon } from '../calc.js';
 import { Swarm, sum, mean, lsq } from '../data.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), GOLD = COL.gold, BEAM = COL.u, UP = 0x39c6dc, DOWN = 0xff7f9a;
-export const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+export let TOUCH = isTouch(); globalThis.addEventListener?.('handchange', () => { TOUCH = isTouch(); }); // chapters that import this see the change
 export const signed = x => (x > 0 ? '+' : '') + num(x), secs = ls => ls.reduce((s, l) => s + Math.max(3.4, String(l).split(/\s+/).length * 0.36), 0);
 export const pace = (L, ...ls) => { L.tell(...ls); return L.e.wait(secs(ls) + 0.5); }; // say these lines, and resolve when they have been read
 const LET = 'ABCDEFGH', r2 = x => Math.round(x * 1e6) / 1e6, about = v => (Math.abs(v * 100 - Math.round(v * 100)) > 1e-6 ? '≈ ' : ''); // rounded values say so

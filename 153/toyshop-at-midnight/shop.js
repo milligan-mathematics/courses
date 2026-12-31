@@ -1,6 +1,7 @@
 // Shared pieces of the toyshop, so that every shelf looks like part of one shop at night. You are three inches tall: 1 unit here is about an inch and a half.
 // Chapters import from here; don't edit it while others are building.
 import { THREE, COL, bake, merge, solid, glow, glowMat, sign, at, rng, dots, clamp } from './engine.js';
+import { isTouch } from './touch.js';
 import { wordGate } from './common.js';
 
 export const WOOD = { oak: 0x9a6a42, dark: 0x5b3b2a, pale: 0xc79a66, red: 0xc4513f, blue: 0x3f7fb0, green: 0x5c9a5a, yellow: 0xe0b04a, cream: 0xf0e2c4, brass: 0xc9a14a };
@@ -139,4 +140,4 @@ export async function speak(L, ...lines) {
   L.tell(...lines); const T = 0.6 + lines.reduce((s, x) => s + Math.max(3.4, [].concat(x).join(' ').split(/\s+/).length * 0.36), 0), t0 = L.e.time; let go; const skip = new Promise(r => { go = r; }), it = L.item({ pos: new THREE.Vector3(), always: true, once: true, when: () => L.e.time - t0 > 1.6, label: 'Go on', act: () => go() }); await Promise.race([L.e.wait(T), skip]); L.drop(it);
 }
 // True on a phone or tablet, where there is no W key: use it to word the first goal.
-export const touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+export const touch = isTouch;

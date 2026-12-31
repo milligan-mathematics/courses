@@ -2,11 +2,12 @@
 // Every opening is a mouth(): the region under a ceiling y = f(x). x runs to the right along the cliff, y up. You stand at the x in front of you.
 import { Level, THREE, COL, wordGate, stone, pick, int, shuffle, clamp, pedestal } from '../common.js';
 import { glow, sign, num, rng, bake, merge, solid, at, dots, smooth } from '../engine.js';
+import { isTouch } from '../touch.js';
 import { lit, Pieces, chart, wire, region, integrate, frac, sub, gcd } from '../calc.js';
 import { Dials } from '../dials.js';
 
 const Z = -10, V3 = (x, y, z) => new THREE.Vector3(x, y, z), dec = (x, d = 2) => x.toFixed(d).replace('-', '−'), isInt = x => Math.abs(x - Math.round(x)) < 1e-9, near = (u, v, e = 1e-6) => Math.abs(u - v) < e * Math.max(1, Math.abs(v));
-const touch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const touch = isTouch;
 const FOG = 0x55757a, U_ = s => `<span class="u">${s}</span>`, V_ = s => `<span class="v">${s}</span>`, G_ = s => `<span class="g">${s}</span>`;
 
 /* ---------- the rules ---------- */
